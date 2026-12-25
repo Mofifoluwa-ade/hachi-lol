@@ -728,3 +728,70 @@ input:focus-visible {
 .stamp-zone .private-stamp {
   top: 50%;
 }
+
+/* Night counter: ink-black room, one paper receipt under the light.
+   The page is the dark; the receipt is the only bright thing. */
+:root {
+  --paper: #12100c;
+  --paper-2: #1c1913;
+  --ink: #f2ead8;
+  --pencil: #a79c86;
+  --line: #38322a;
+}
+body {
+  background:
+    radial-gradient(1100px 520px at 82% -10%, rgba(180, 35, 42, 0.16), transparent 60%),
+    var(--paper);
+  color: var(--ink);
+  position: relative;
+  overflow-x: hidden;
+}
+body::before {
+  content: "八";
+  position: fixed;
+  right: -0.18em;
+  top: 6vh;
+  font-size: min(62vw, 640px);
+  font-weight: 700;
+  line-height: 1;
+  color: rgba(242, 234, 216, 0.05);
+  pointer-events: none;
+  z-index: 0;
+}
+.page { position: relative; z-index: 1; }
+.top { border-bottom: 2px solid var(--ink); }
+h1 { text-transform: uppercase; letter-spacing: -0.02em; }
+.context, .lede { color: #d8cfba; }
+.landing { border-top-color: var(--ink); }
+.receipt {
+  color: #1b1710;
+  box-shadow: 14px 14px 0 rgba(180, 35, 42, 0.85);
+  transform: rotate(-0.6deg);
+}
+.hero-receipt .receipt { transform: rotate(2.4deg); }
+.cta {
+  background: var(--stamp);
+  color: #fff7ea;
+  border-color: var(--stamp);
+}
+.secondary, .ghost, .role, .side {
+  background: transparent;
+  color: var(--ink);
+  border-color: var(--ink);
+}
+.role-on, .topic-on {
+  background: var(--ink);
+  color: #12100c;
+}
+.side-yes { border-color: #2e9e6b; color: #7fd6ab; }
+.side-no { border-color: var(--stamp); color: #ff8f94; }
+input {
+  background: #1c1913;
+  color: var(--ink);
+  border-color: var(--line);
+}
+input::placeholder { color: #7d7462; }
+.topic { border-bottom-color: var(--line); }
+.progress { background: var(--paper-2); }
+.progress-fill { background: var(--stamp); }
+.fine, .foot, .top-note { color: var(--pencil); }

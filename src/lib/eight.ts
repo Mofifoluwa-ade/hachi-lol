@@ -148,7 +148,7 @@ export function prettyDate(iso: string): string {
   });
 }
 
-export function downloadReceipt(picks: Picks, name: string, date: string, mode: "off" | "partial" | "full" = "off"): void {
+export function downloadReceipt(picks: Picks, name: string, date: string, mode: "off" | "partial" | "top" | "full" = "off"): void {
   const W = 1080;
   const H = 1350;
   const canvas = document.createElement("canvas");
@@ -284,7 +284,7 @@ export function downloadCombinedReceipt(
   picks: Picks,
   name: string,
   date: string,
-  mode: "off" | "partial" | "full",
+  mode: "off" | "partial" | "top" | "full",
 ): void {
   const W = 1080;
   const H = 1920;
@@ -340,7 +340,7 @@ export function downloadCombinedReceipt(
   section("your 2026 in eight moments", cy + 12);
   cy += 76;
   moments.slice(0, 8).forEach((m, i) => {
-    if (mode === "full") {
+    if (mode === "full" || mode === "top") {
       bar(x + 52, cy - 30, 500);
       bar(x + w - 52 - 170, cy - 30, 170);
     } else {
@@ -363,7 +363,7 @@ export function downloadCombinedReceipt(
   section("eight calls for 2027", cy + 12);
   cy += 76;
   CALLS.forEach((call, i) => {
-    if (mode !== "off") {
+    if (mode === "partial" || mode === "full") {
       bar(x + 52, cy - 30, 520);
       bar(x + w - 52 - 150, cy - 30, 150);
     } else {

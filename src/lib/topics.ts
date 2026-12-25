@@ -232,7 +232,7 @@ export function tribe(picks: TopicPick[]): { title: string; line: string } {
   return { title, line };
 }
 
-export type PrivacyMode = "off" | "partial" | "full";
+export type PrivacyMode = "off" | "partial" | "top" | "full";
 
 export function encodeTopicPicks(
   picks: TopicPick[],
@@ -323,7 +323,7 @@ export function downloadTopicReceipt(
   let cy = y + 226;
   ctx.textAlign = "left";
   picks.forEach((p) => {
-    if (mode === "full") {
+    if (mode === "full" || mode === "top") {
       bar(x + 56, cy - 30, 420);
       bar(x + w - 56 - 180, cy - 30, 180);
     } else {
@@ -350,7 +350,7 @@ export function downloadTopicReceipt(
   cy += 62;
 
   calls.forEach((call, i) => {
-    if (mode !== "off") {
+    if (mode === "partial" || mode === "full") {
       bar(x + 56, cy - 30, 520);
       bar(x + w - 56 - 150, cy - 30, 150);
     } else {

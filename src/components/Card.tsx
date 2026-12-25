@@ -112,7 +112,7 @@ export function TopicReceipt({
       <div className="receipt-rule" />
       <ol className="receipt-rows">
         {picks.map((p, i) =>
-          mode === "full" ? (
+          mode === "full" || mode === "top" ? (
             <li key={p.topic.id}>
               <span className="redacted" style={{ width: `${62 - i * 9}%` }} />
               <span className="redacted" style={{ width: "22%" }} />
@@ -130,7 +130,7 @@ export function TopicReceipt({
       <div className="receipt-rule" />
       <ol className="receipt-rows">
         {calls.map((call, i) =>
-          mode !== "off" ? (
+          mode === "partial" || mode === "full" ? (
             <li key={call.id}>
               <span className="redacted" style={{ width: `${70 - (i % 3) * 10}%` }} />
               <span className="redacted" style={{ width: "18%" }} />
@@ -180,8 +180,8 @@ export function CombinedReceipt({
   mode: PrivacyMode;
 }) {
   const v = verdict(picks);
-  const hideMoments = mode === "full";
-  const hideCalls = mode !== "off";
+  const hideMoments = mode === "full" || mode === "top";
+  const hideCalls = mode === "partial" || mode === "full";
   return (
     <div className="receipt receipt-wrap" aria-label="Your moments and your eight calls, one receipt">
       <p className="receipt-logo" aria-hidden="true">八</p>

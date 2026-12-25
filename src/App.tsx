@@ -519,35 +519,43 @@ export default function App() {
           {!fromShared && (
             <>
               <div className="privacy-ask">
-                <p className="privacy-q">Keep it private?</p>
+                <p className="privacy-q">What stays private?</p>
                 <div className="role-options">
+                  {(scan || topicPicks.length === 3) && (
+                    <button
+                      className={privacy === "top" || privacy === "full" ? "role role-on" : "role"}
+                      aria-pressed={privacy === "top" || privacy === "full"}
+                      onClick={() =>
+                        setPrivacy(
+                          privacy === "full" ? "partial" : privacy === "top" ? "off" : privacy === "partial" ? "full" : "top",
+                        )
+                      }
+                    >
+                      {scan ? "Hide my moments" : "Hide my topics"}
+                    </button>
+                  )}
                   <button
-                    className={privacy === "off" ? "role role-on" : "role"}
-                    onClick={() => setPrivacy("off")}
-                  >
-                    Show everything
-                  </button>
-                  <button
-                    className={privacy === "partial" ? "role role-on" : "role"}
-                    onClick={() => setPrivacy("partial")}
+                    className={privacy === "partial" || privacy === "full" ? "role role-on" : "role"}
+                    aria-pressed={privacy === "partial" || privacy === "full"}
+                    onClick={() =>
+                      setPrivacy(
+                        privacy === "full" ? "top" : privacy === "partial" ? "off" : privacy === "top" ? "full" : "partial",
+                      )
+                    }
                   >
                     Hide my calls
-                  </button>
-                  <button
-                    className={privacy === "full" ? "role role-on" : "role"}
-                    onClick={() => setPrivacy("full")}
-                  >
-                    Full private
                   </button>
                 </div>
                 <p className="fine">
                   {privacy === "off"
-                    ? "Post the real receipt. Or redact it and post the joke."
+                    ? "Nothing hidden. Tap either one to black it out."
                     : privacy === "partial"
-                      ? scan
-                        ? "Your moments stay visible. Only the calls are blacked out."
-                        : "Your topics stay visible. Only the calls are blacked out."
-                      : "Everything blacked out except the logo and your title. The post carries no picks."}
+                      ? "Calls blacked out. The rest stays visible."
+                      : privacy === "top"
+                        ? scan
+                          ? "Moments blacked out. Your calls stay visible."
+                          : "Topics blacked out. Your calls stay visible."
+                        : "Everything blacked out except the logo and your title. The post carries no picks."}
                 </p>
               </div>
               <label className="name-field">
