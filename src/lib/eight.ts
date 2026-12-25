@@ -88,6 +88,51 @@ export function decodePicks(
   };
 }
 
+export interface Verdict {
+  title: string;
+  line: string;
+  receiptNo: number;
+}
+
+// Same eight questions, different person. The verdict is worked out from
+// the picks, so the receipt says something about whoever made it.
+export function verdict(picks: Picks): Verdict {
+  const [bottom, ath, ethHype, hype300, king, zec, alt, agents] = picks;
+  const yesCount = [bottom, ath, hype300, zec, alt, agents].filter(
+    (p) => p === 0,
+  ).length;
+  const receiptNo = parseInt(picks.join(""), 2) + 1;
+
+  let title = "The Realist";
+  let line = "Bullish on the majors, allergic to the noise.";
+  if (ath === 1 && bottom === 1) {
+    title = "The Permabear";
+    line = "You think 2027 is a trap. Respect. See you in December.";
+  } else if (yesCount >= 5) {
+    title = "The Permabull";
+    line = "Everything goes up in your 2027. Everything.";
+  } else if (ethHype === 1 && hype300 === 0) {
+    title = "HYPE Maximalist";
+    line = "You did not pick ETH. You picked a religion.";
+  } else if (zec === 0 && alt === 1) {
+    title = "Privacy Realist";
+    line = "No alt season, but the shielded coins eat. Interesting.";
+  } else if (agents === 0 && alt === 0) {
+    title = "Agent Degen";
+    line = "Bots trade, alts run, you just watch it print.";
+  } else if (king === 0 && agents === 1) {
+    title = "The House";
+    line = "Regulated venues, human traders. You like your odds boring.";
+  } else if (king === 1 && agents === 0) {
+    title = "Terminally Online";
+    line = "Polymarket and trading bots. You live here now.";
+  } else if (ethHype === 0 && hype300 === 1) {
+    title = "ETH Loyalist";
+    line = "Still here for ETH. The timeline will mock you or crown you.";
+  }
+  return { title, line, receiptNo };
+}
+
 export function today(): string {
   return new Date().toISOString().slice(0, 10);
 }
@@ -127,22 +172,24 @@ export function downloadReceipt(picks: Picks, name: string, date: string): void 
 
   ctx.fillStyle = "#17102a";
   ctx.textAlign = "center";
+  ctx.font = "700 44px ui-sans-serif, sans-serif";
+  ctx.fillText("八", W / 2, y + 78);
   ctx.font = "700 34px ui-monospace, monospace";
-  ctx.fillText("H A C H I", W / 2, y + 84);
+  ctx.fillText("H A C H I", W / 2, y + 126);
   ctx.font = "400 25px ui-monospace, monospace";
   ctx.fillStyle = "#6b6285";
-  ctx.fillText("eight calls for 2027", W / 2, y + 128);
+  ctx.fillText("eight calls for 2027", W / 2, y + 166);
 
   ctx.strokeStyle = "#d8d2e6";
   ctx.setLineDash([8, 8]);
   ctx.beginPath();
-  ctx.moveTo(x + 56, y + 168);
-  ctx.lineTo(x + w - 56, y + 168);
+  ctx.moveTo(x + 56, y + 196);
+  ctx.lineTo(x + w - 56, y + 196);
   ctx.stroke();
   ctx.setLineDash([]);
 
-  const rowTop = y + 248;
-  const rowH = 96;
+  const rowTop = y + 268;
+  const rowH = 90;
   CALLS.forEach((call, i) => {
     const ry = rowTop + i * rowH;
     const side = call.sides[picks[i]];
@@ -176,11 +223,18 @@ export function downloadReceipt(picks: Picks, name: string, date: string): void 
   ctx.textAlign = "center";
   ctx.fillStyle = "#17102a";
   ctx.font = "700 32px ui-monospace, monospace";
-  ctx.fillText(name.trim() ? name.trim() : "locked in", W / 2, footY + 6);
+  const v = verdict(picks);
+  ctx.fillText(v.title, W / 2, footY + 2);
   ctx.font = "400 25px ui-monospace, monospace";
   ctx.fillStyle = "#6b6285";
-  ctx.fillText(`${prettyDate(date)} · score me in Dec 2027`, W / 2, footY + 52);
-  ctx.fillText("hachi-lol.netlify.app", W / 2, footY + 96);
+  ctx.fillText(v.line, W / 2, footY + 44);
+  ctx.fillStyle = "#17102a";
+  ctx.font = "700 30px ui-monospace, monospace";
+  ctx.fillText(name.trim() ? name.trim() : "locked in", W / 2, footY + 96);
+  ctx.font = "400 25px ui-monospace, monospace";
+  ctx.fillStyle = "#6b6285";
+  ctx.fillText(`receipt #${v.receiptNo} of 256 · ${prettyDate(date)}`, W / 2, footY + 138);
+  ctx.fillText("score me in Dec 2027 · hachi-lol.netlify.app", W / 2, footY + 178);
 
   const a = document.createElement("a");
   a.href = canvas.toDataURL("image/png");

@@ -6,6 +6,7 @@ import {
   downloadReceipt,
   encodePicks,
   today,
+  verdict,
   type Picks,
 } from "./lib/eight";
 
@@ -64,7 +65,9 @@ export default function App() {
   }
 
   const shareText = encodeURIComponent(
-    `My eight calls for 2027. Locked.\n\nScore me in December.\n\n${link}`,
+    done
+      ? `My eight calls for 2027. Locked.\n\nHachi says I am ${verdict(picks).title}.\n\nScore me in December.\n\n${link}`
+      : link,
   );
 
   return (

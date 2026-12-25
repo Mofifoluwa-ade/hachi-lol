@@ -309,3 +309,27 @@ h2 {
   margin-top: 44px;
   line-height: 1.5;
 }
+
+.receipt-logo {
+  text-align: center;
+  font-size: 40px;
+  font-weight: 800;
+  line-height: 1;
+  margin: 0 0 8px;
+  font-family: ui-sans-serif, system-ui, sans-serif;
+}
+
+.receipt-verdict {
+  text-align: center;
+  font-weight: 700;
+  font-size: 22px;
+  margin: 0;
+}
+
+.receipt-line {
+  text-align: center;
+  color: var(--paper-muted);
+  font-size: 15px;
+  line-height: 1.45;
+  margin: 8px 0 16px;
+}
