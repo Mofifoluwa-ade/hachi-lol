@@ -811,3 +811,22 @@ h1 { font-size: clamp(56px, 9.5vw, 118px); }
   .steps { grid-template-columns: 1fr; gap: 20px; }
   .hero { padding: 40px 0 56px; }
 }
+
+.steps { display: grid; }
+.steps li { display: block; border-bottom: none; border-top: 2px solid var(--line); padding-top: 20px; }
+.step-num {
+  border: none;
+  width: auto;
+  height: auto;
+  display: block;
+  margin-bottom: 14px;
+}
+.steps p { color: #c9bfa8; }
+.name-field input, .hero input {
+  background: #1c1913;
+  color: var(--ink);
+  border-color: var(--line);
+}
+@media (max-width: 760px) {
+  .steps li { border-top-width: 1px; }
+}
