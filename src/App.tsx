@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import Card from "./components/Card";
+import Card, { MomentsCard } from "./components/Card";
 import {
   CALLS,
   decodePicks,
@@ -9,8 +9,9 @@ import {
   verdict,
   type Picks,
 } from "./lib/eight";
+import { detectAddress, scanWallet, type ScanResult } from "./lib/wallet";
 
-type Stage = "intro" | "calls" | "receipt";
+type Stage = "intro" | "scanning" | "moments" | "calls" | "receipt";
 
 export default function App() {
   const shared = useMemo(() => decodePicks(window.location.search), []);
@@ -21,18 +22,47 @@ export default function App() {
   const [date, setDate] = useState(shared?.date || today());
   const [copied, setCopied] = useState(false);
   const [fromShared, setFromShared] = useState(Boolean(shared));
+  const [address, setAddress] = useState("");
+  const [scan, setScan] = useState<ScanResult | null>(null);
+  const [scanError, setScanError] = useState("");
 
   const done = picks.length === CALLS.length;
   const link = done
     ? `${window.location.origin}${window.location.pathname}?${encodePicks(picks, name, date)}`
     : window.location.href;
 
-  function start() {
+  async function runScan() {
+    if (!detectAddress(address)) {
+      setScanError("That does not look like an EVM (0x…) or Solana address.");
+      return;
+    }
+    setScanError("");
+    setStage("scanning");
+    try {
+      const result = await scanWallet(address);
+      setScan(result);
+      setStage("moments");
+    } catch {
+      setScanError("The scan hit a wall. Check the address and try again.");
+      setStage("intro");
+    }
+  }
+
+  function startCalls() {
     setPicks([]);
     setStep(0);
     setDate(today());
     setFromShared(false);
     setStage("calls");
+  }
+
+  function restart() {
+    setScan(null);
+    setAddress("");
+    setPicks([]);
+    setStep(0);
+    setFromShared(false);
+    setStage("intro");
   }
 
   function pick(side: 0 | 1) {
@@ -47,7 +77,7 @@ export default function App() {
 
   function back() {
     if (step === 0) {
-      setStage("intro");
+      setStage(scan ? "moments" : "intro");
       return;
     }
     setStep(step - 1);
@@ -66,7 +96,9 @@ export default function App() {
 
   const shareText = encodeURIComponent(
     done
-      ? `My eight calls for 2027. Locked.\n\nHachi says I am ${verdict(picks).title}.\n\nScore me in December.\n\n${link}`
+      ? scan
+        ? `Hachi read my wallet: ${scan.title}. Then I locked my eight calls for 2027.\n\nScore me in December.\n\n${link}`
+        : `My eight calls for 2027. Locked.\n\nHachi says I am ${verdict(picks).title}.\n\nScore me in December.\n\n${link}`
       : link,
   );
 
@@ -74,29 +106,69 @@ export default function App() {
     <main className="page">
       <header className="top">
         <span className="logo">八 hachi</span>
-        <span className="top-note">no wallet · no account</span>
+        <span className="top-note">paste an address · nothing to connect</span>
       </header>
 
       {stage === "intro" && (
         <section className="intro">
-          <h1>Eight calls for 2027.</h1>
+          <h1>Your 2026 in eight moments.</h1>
           <p className="lede">
-            Everyone is posting their 2027 predictions. Make yours count.
+            Paste a wallet address. Hachi reads what you actually did:
+            your best trade, your worst, your degen hour.
           </p>
           <p className="lede">
-            Eight taps. You get a receipt with the date on it. Post it now,
-            get scored in December.
+            Then you lock eight calls for 2027. One receipt for the year
+            behind you, one for the year ahead.
           </p>
-          <button className="cta" onClick={start}>
-            Make my eight calls
+          <label className="name-field">
+            EVM or Solana address
+            <input
+              value={address}
+              onChange={(e) => setAddress(e.target.value)}
+              onKeyDown={(e) => e.key === "Enter" && runScan()}
+              placeholder="0x… or Solana address"
+              autoComplete="off"
+              autoCapitalize="off"
+              spellCheck={false}
+            />
+          </label>
+          {scanError && <p className="error">{scanError}</p>}
+          <button className="cta" onClick={runScan}>
+            Read my wallet
           </button>
-          <p className="fine">Takes 30 seconds. Nothing to connect.</p>
-          <ul className="teasers">
-            <li>BTC bottom in Q1?</li>
-            <li>ETH or HYPE?</li>
-            <li>Kalshi or Polymarket?</li>
-            <li>Alt season, yes or no?</li>
-          </ul>
+          <button className="secondary" onClick={startCalls}>
+            Skip the scan, just make my calls
+          </button>
+          <p className="fine">
+            Read-only. Hachi never asks you to connect or sign.
+          </p>
+        </section>
+      )}
+
+      {stage === "scanning" && (
+        <section className="intro">
+          <h2>Reading your wallet…</h2>
+          <p className="context">
+            Hyperliquid fills, Ethereum history, six chains, live prices.
+            A few seconds.
+          </p>
+          <div className="scan-bar" aria-hidden="true">
+            <div className="scan-fill" />
+          </div>
+        </section>
+      )}
+
+      {stage === "moments" && scan && (
+        <section className="done">
+          <h2>{scan.title}.</h2>
+          <p className="context">{scan.line}</p>
+          <MomentsCard scan={scan} />
+          <button className="cta" onClick={startCalls}>
+            Now lock my eight calls for 2027
+          </button>
+          <button className="secondary" onClick={restart}>
+            Scan a different wallet
+          </button>
         </section>
       )}
 
@@ -108,9 +180,7 @@ export default function App() {
               style={{ width: `${((step + 1) / CALLS.length) * 100}%` }}
             />
           </div>
-          <p className="step-count">
-            Call {step + 1} of 8
-          </p>
+          <p className="step-count">Call {step + 1} of 8</p>
           <h2>{CALLS[step].question}</h2>
           <p className="context">{CALLS[step].context}</p>
           <div className="sides">
@@ -133,9 +203,12 @@ export default function App() {
           <p className="context">
             {fromShared
               ? "This receipt is dated. Make your own and compare in December."
-              : "Post the receipt. December decides who was right."}
+              : scan
+                ? `${scan.title} in 2026. Now December 2027 decides the rest.`
+                : "Post the receipt. December decides who was right."}
           </p>
           <Card picks={picks} name={name} date={date} />
+          {scan && !fromShared && <MomentsCard scan={scan} />}
           {!fromShared && (
             <label className="name-field">
               Put your name or handle on it (optional)
@@ -169,17 +242,15 @@ export default function App() {
                 </button>
               </>
             )}
-            <button className="cta" onClick={start}>
-              {fromShared ? "Make my eight calls" : "Redo my calls"}
+            <button className="cta" onClick={restart}>
+              {fromShared ? "Read my wallet" : "Start again"}
             </button>
           </div>
         </section>
       )}
 
       <footer className="foot">
-        <p>
-          Hachi (八) means eight. Eight calls, one receipt, no ninth opinion.
-        </p>
+        <p>Hachi (八) means eight. Eight moments, eight calls, no ninth opinion.</p>
       </footer>
     </main>
   );

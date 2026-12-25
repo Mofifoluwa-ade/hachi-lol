@@ -1,33 +1,31 @@
 # hachi.lol
 
-Eight calls for 2027. Eight taps, one dated receipt.
+Your 2026 in eight moments. Then eight calls for 2027.
 
-Everyone posts 2027 predictions between Christmas and New Year.
-Hachi makes you pick a side on the eight debates on the timeline,
-then gives you a receipt to post. December decides who was right.
-Hachi (八) means eight.
+Paste a wallet address. Hachi reads what you actually did and
+prints a receipt: best trade, worst trade, most traded, perps
+volume, win rate, fees, degen hour. Then you tap a side on the
+eight debates on the timeline and lock a dated receipt for 2027.
+December decides who was right. Hachi (八) means eight.
 
 ## Plainly
 
-- No wallet, no connect button, no token, no account.
-- Tap a side on eight calls. That is the whole flow.
-- The share link holds your picks and the date you made them.
-  Anyone who opens it sees your receipt and can make their own.
+- Read-only. Paste an address, nothing to connect, nothing to sign.
+- EVM: Hyperliquid fills for real top trades, Ethereum history,
+  balances and transaction counts across six chains, live prices.
+- Solana: balance and recent activity.
+- No Hyperliquid trades? The receipt uses your onchain story.
+- The share link holds your eight calls and the date, not your wallet.
 - Download is a 1080x1350 PNG receipt, made in your browser.
-
-## The eight calls
-
-Checked against X on 25 Dec 2026: BTC bottom in Q1, BTC new
-all-time high, ETH vs HYPE, HYPE $300, Kalshi vs Polymarket,
-ZEC, alt season, and AI agents out-trading humans on perps.
 
 ## Stack
 
 React and TypeScript with Vite.
 
-- `src/App.tsx`: intro, eight taps, receipt, sharing
-- `src/components/Card.tsx`: the receipt
-- `src/lib/eight.ts`: the calls, link encoding, PNG export
+- `src/App.tsx`: scan, moments, eight taps, receipt, sharing
+- `src/components/Card.tsx`: the moments receipt and calls receipt
+- `src/lib/wallet.ts`: wallet scan and verdict
+- `src/lib/eight.ts`: the calls, verdict, link encoding, PNG export
 
 ## Run
 
