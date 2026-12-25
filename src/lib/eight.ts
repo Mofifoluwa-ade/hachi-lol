@@ -277,3 +277,150 @@ export function proofCode(seed: string): string {
   const part = (n: number) => n.toString(16).padStart(8, "0").slice(0, 4).toUpperCase();
   return `${part(h1)}-${part(h2)}`;
 }
+
+export function downloadCombinedReceipt(
+  moments: { label: string; value: string }[],
+  scanTitle: string,
+  picks: Picks,
+  name: string,
+  date: string,
+  mode: "off" | "partial" | "full",
+): void {
+  const W = 1080;
+  const H = 1920;
+  const canvas = document.createElement("canvas");
+  canvas.width = W;
+  canvas.height = H;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+  ctx.fillStyle = "#e9e1cd";
+  ctx.fillRect(0, 0, W, H);
+  const x = 80;
+  const y = 60;
+  const w = W - 160;
+  const h = H - 120;
+  ctx.fillStyle = "#fdfaf2";
+  ctx.beginPath();
+  ctx.roundRect(x, y, w, h, 24);
+  ctx.fill();
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#1b1710";
+  ctx.font = "700 52px ui-sans-serif, sans-serif";
+  ctx.fillText("八", W / 2, y + 84);
+  ctx.font = "700 36px ui-monospace, monospace";
+  ctx.fillText("H A C H I", W / 2, y + 136);
+  ctx.font = "400 26px ui-monospace, monospace";
+  ctx.fillStyle = "#6e675a";
+  ctx.fillText(mode === "off" ? "eight moments, eight calls" : "it is private", W / 2, y + 178);
+
+  const bar = (bx: number, by: number, bw: number) => {
+    ctx.fillStyle = "#1b1710";
+    ctx.beginPath();
+    ctx.roundRect(bx, by, bw, 34, 6);
+    ctx.fill();
+  };
+  const rule = (ry: number) => {
+    ctx.strokeStyle = "#d8cfba";
+    ctx.setLineDash([8, 8]);
+    ctx.beginPath();
+    ctx.moveTo(x + 52, ry);
+    ctx.lineTo(x + w - 52, ry);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  };
+  const section = (label: string, ry: number) => {
+    ctx.textAlign = "left";
+    ctx.fillStyle = "#6e675a";
+    ctx.font = "700 24px ui-monospace, monospace";
+    ctx.fillText(label.toUpperCase(), x + 52, ry);
+  };
+
+  let cy = y + 240;
+  rule(cy - 28);
+  section("your 2026 in eight moments", cy + 12);
+  cy += 76;
+  moments.slice(0, 8).forEach((m, i) => {
+    if (mode === "full") {
+      bar(x + 52, cy - 30, 500);
+      bar(x + w - 52 - 170, cy - 30, 170);
+    } else {
+      ctx.textAlign = "left";
+      ctx.fillStyle = "#1b1710";
+      ctx.font = "600 30px ui-monospace, monospace";
+      ctx.fillText(`${i + 1}. ${m.label}`, x + 52, cy);
+      ctx.textAlign = "right";
+      ctx.font = "700 30px ui-monospace, monospace";
+      ctx.fillText(m.value, x + w - 52, cy);
+    }
+    cy += 64;
+  });
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#1b1710";
+  ctx.font = "700 38px ui-monospace, monospace";
+  ctx.fillText(scanTitle, W / 2, cy + 22);
+  cy += 96;
+  rule(cy - 28);
+  section("eight calls for 2027", cy + 12);
+  cy += 76;
+  CALLS.forEach((call, i) => {
+    if (mode !== "off") {
+      bar(x + 52, cy - 30, 520);
+      bar(x + w - 52 - 150, cy - 30, 150);
+    } else {
+      const side = call.sides[picks[i]];
+      ctx.textAlign = "left";
+      ctx.fillStyle = "#1b1710";
+      ctx.font = "600 30px ui-monospace, monospace";
+      ctx.fillText(`${i + 1}. ${call.receipt}`, x + 52, cy);
+      ctx.font = "700 26px ui-monospace, monospace";
+      const tw = ctx.measureText(side).width;
+      const chipW = tw + 44;
+      const chipX = x + w - 52 - chipW;
+      ctx.fillStyle = picks[i] === 0 ? "#146b4a" : "#b4232a";
+      ctx.beginPath();
+      ctx.roundRect(chipX, cy - 38, chipW, 52, 8);
+      ctx.fill();
+      ctx.fillStyle = "#ffffff";
+      ctx.textAlign = "center";
+      ctx.fillText(side, chipX + chipW / 2, cy - 2);
+    }
+    cy += 64;
+  });
+
+  if (mode !== "off") {
+    ctx.save();
+    ctx.translate(W / 2, y + h / 2);
+    ctx.rotate(-0.18);
+    ctx.strokeStyle = "#b4232a";
+    ctx.lineWidth = 6;
+    ctx.strokeRect(-260, -52, 520, 104);
+    ctx.fillStyle = "#b4232a";
+    ctx.textAlign = "center";
+    ctx.font = "800 64px ui-monospace, monospace";
+    ctx.fillText("PRIVATE", 0, 24);
+    ctx.restore();
+  }
+
+  const v = verdict(picks);
+  const footY = y + h - 190;
+  rule(footY - 70);
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#1b1710";
+  ctx.font = "700 38px ui-monospace, monospace";
+  ctx.fillText(v.title, W / 2, footY);
+  ctx.font = "400 26px ui-monospace, monospace";
+  ctx.fillStyle = "#6e675a";
+  ctx.fillText(v.line, W / 2, footY + 44);
+  ctx.fillStyle = "#1b1710";
+  ctx.font = "700 30px ui-monospace, monospace";
+  ctx.fillText(name.trim() ? name.trim() : "locked in", W / 2, footY + 96);
+  ctx.font = "400 25px ui-monospace, monospace";
+  ctx.fillStyle = "#6e675a";
+  const proof = mode !== "off" ? ` · proof ${proofCode(picks.join("") + date)}` : "";
+  ctx.fillText(`${prettyDate(date)}${proof} · score me in Dec 2027`, W / 2, footY + 138);
+
+  const a = document.createElement("a");
+  a.href = canvas.toDataURL("image/png");
+  a.download = mode === "off" ? "hachi-receipt.png" : "hachi-private.png";
+  a.click();
+}

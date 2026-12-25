@@ -712,3 +712,12 @@ input:focus-visible {
     transition: none;
   }
 }
+
+.receipt-section {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--pencil);
+  margin: 0 0 14px;
+}

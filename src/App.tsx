@@ -1,8 +1,9 @@
 import { useMemo, useState } from "react";
-import Card, { MomentsCard, TopicReceipt } from "./components/Card";
+import Card, { CombinedReceipt, MomentsCard, TopicReceipt } from "./components/Card";
 import {
   CALLS,
   decodePicks,
+  downloadCombinedReceipt,
   downloadReceipt,
   encodePicks,
   today,
@@ -504,10 +505,17 @@ export default function App() {
               date={date}
               mode={fromShared ? "off" : privacy}
             />
+          ) : scan && !fromShared ? (
+            <CombinedReceipt
+              scan={scan}
+              picks={picks}
+              name={name}
+              date={date}
+              mode={privacy}
+            />
           ) : (
             <Card picks={picks} name={name} date={date} mode={fromShared ? "off" : privacy} />
           )}
-          {scan && !fromShared && <MomentsCard scan={scan} />}
           {!fromShared && (
             <>
               <div className="privacy-ask">
@@ -535,7 +543,11 @@ export default function App() {
                 <p className="fine">
                   {privacy === "off"
                     ? "Post the real receipt. Or redact it and post the joke."
-                    : "The post carries no picks. Your copy link still proves them in December."}
+                    : privacy === "partial"
+                      ? scan
+                        ? "Your moments stay visible. Only the calls are blacked out."
+                        : "Your topics stay visible. Only the calls are blacked out."
+                      : "Everything blacked out except the logo and your title. The post carries no picks."}
                 </p>
               </div>
               <label className="name-field">
@@ -565,7 +577,9 @@ export default function App() {
                   onClick={() =>
                     topicPicks.length === 3
                       ? downloadTopicReceipt(topicPicks, picks, name, date, privacy)
-                      : downloadReceipt(picks, name, date, privacy)
+                      : scan
+                        ? downloadCombinedReceipt(scan.moments, scan.title, picks, name, date, privacy)
+                        : downloadReceipt(picks, name, date, privacy)
                   }
                 >
                   Download receipt PNG

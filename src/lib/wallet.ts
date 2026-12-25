@@ -168,11 +168,11 @@ async function scanEvm(address: string): Promise<ScanResult> {
     const best = closes.reduce((a, b) => (Number(b.closedPnl) > Number(a.closedPnl) ? b : a));
     const worst = closes.reduce((a, b) => (Number(b.closedPnl) < Number(a.closedPnl) ? b : a));
     moments.push({
-      label: "Best trade",
+      label: closes.length === 1 ? "Only closed trade" : "Best trade",
       value: signedUsd(Number(best.closedPnl)),
       sub: `${coinName(best.coin)} on Hyperliquid, ${ago(best.time)}`,
     });
-    if (Number(worst.closedPnl) < 0) {
+    if (Number(worst.closedPnl) < 0 && worst !== best) {
       moments.push({
         label: "Worst trade",
         value: signedUsd(Number(worst.closedPnl)),
