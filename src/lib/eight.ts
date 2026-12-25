@@ -157,7 +157,7 @@ export function downloadReceipt(picks: Picks, name: string, date: string, mode: 
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
 
-  ctx.fillStyle = "#12081f";
+  ctx.fillStyle = "#e9e1cd";
   ctx.fillRect(0, 0, W, H);
 
   // Receipt paper
@@ -165,22 +165,22 @@ export function downloadReceipt(picks: Picks, name: string, date: string, mode: 
   const y = 70;
   const w = W - 180;
   const h = H - 140;
-  ctx.fillStyle = "#faf7f0";
+  ctx.fillStyle = "#fdfaf2";
   ctx.beginPath();
   ctx.roundRect(x, y, w, h, 28);
   ctx.fill();
 
-  ctx.fillStyle = "#17102a";
+  ctx.fillStyle = "#1b1710";
   ctx.textAlign = "center";
   ctx.font = "700 44px ui-sans-serif, sans-serif";
   ctx.fillText("八", W / 2, y + 78);
   ctx.font = "700 34px ui-monospace, monospace";
   ctx.fillText("H A C H I", W / 2, y + 126);
   ctx.font = "400 25px ui-monospace, monospace";
-  ctx.fillStyle = "#6b6285";
+  ctx.fillStyle = "#6e675a";
   ctx.fillText(mode === "off" ? "eight calls for 2027" : "it is private", W / 2, y + 166);
 
-  ctx.strokeStyle = "#d8d2e6";
+  ctx.strokeStyle = "#d8cfba";
   ctx.setLineDash([8, 8]);
   ctx.beginPath();
   ctx.moveTo(x + 56, y + 196);
@@ -193,7 +193,7 @@ export function downloadReceipt(picks: Picks, name: string, date: string, mode: 
   CALLS.forEach((call, i) => {
     const ry = rowTop + i * rowH;
     if (mode !== "off") {
-      ctx.fillStyle = "#17102a";
+      ctx.fillStyle = "#1b1710";
       ctx.beginPath();
       ctx.roundRect(x + 56, ry - 30, 520, 34, 6);
       ctx.fill();
@@ -204,7 +204,7 @@ export function downloadReceipt(picks: Picks, name: string, date: string, mode: 
     }
     const side = call.sides[picks[i]];
     ctx.textAlign = "left";
-    ctx.fillStyle = "#17102a";
+    ctx.fillStyle = "#1b1710";
     ctx.font = "600 33px ui-monospace, monospace";
     ctx.fillText(`${i + 1}. ${call.receipt}`, x + 56, ry);
     // Side chip
@@ -212,7 +212,7 @@ export function downloadReceipt(picks: Picks, name: string, date: string, mode: 
     const tw = ctx.measureText(side).width;
     const chipW = tw + 44;
     const chipX = x + w - 56 - chipW;
-    ctx.fillStyle = picks[i] === 0 ? "#0d7a4f" : "#b4232a";
+    ctx.fillStyle = picks[i] === 0 ? "#146b4a" : "#b4232a";
     ctx.beginPath();
     ctx.roundRect(chipX, ry - 38, chipW, 52, 26);
     ctx.fill();
@@ -235,7 +235,7 @@ export function downloadReceipt(picks: Picks, name: string, date: string, mode: 
     ctx.restore();
   }
   const footY = rowTop + CALLS.length * rowH + 34;
-  ctx.strokeStyle = "#d8d2e6";
+  ctx.strokeStyle = "#d8cfba";
   ctx.setLineDash([8, 8]);
   ctx.beginPath();
   ctx.moveTo(x + 56, footY - 58);
@@ -244,18 +244,18 @@ export function downloadReceipt(picks: Picks, name: string, date: string, mode: 
   ctx.setLineDash([]);
 
   ctx.textAlign = "center";
-  ctx.fillStyle = "#17102a";
+  ctx.fillStyle = "#1b1710";
   ctx.font = "700 32px ui-monospace, monospace";
   const v = verdict(picks);
   ctx.fillText(v.title, W / 2, footY + 2);
   ctx.font = "400 25px ui-monospace, monospace";
-  ctx.fillStyle = "#6b6285";
+  ctx.fillStyle = "#6e675a";
   ctx.fillText(v.line, W / 2, footY + 44);
-  ctx.fillStyle = "#17102a";
+  ctx.fillStyle = "#1b1710";
   ctx.font = "700 30px ui-monospace, monospace";
   ctx.fillText(name.trim() ? name.trim() : "locked in", W / 2, footY + 96);
   ctx.font = "400 25px ui-monospace, monospace";
-  ctx.fillStyle = "#6b6285";
+  ctx.fillStyle = "#6e675a";
   ctx.fillText(`receipt #${v.receiptNo} of 256 · ${prettyDate(date)}`, W / 2, footY + 138);
   ctx.fillText("score me in Dec 2027 · hachi-lol.netlify.app", W / 2, footY + 178);
 
@@ -263,4 +263,17 @@ export function downloadReceipt(picks: Picks, name: string, date: string, mode: 
   a.href = canvas.toDataURL("image/png");
   a.download = mode === "off" ? "hachi-eight-calls-2027.png" : "hachi-private.png";
   a.click();
+}
+
+// Short proof code for a redacted receipt: anyone can check it against
+// the real picks later, but it reveals nothing on its own.
+export function proofCode(seed: string): string {
+  let h1 = 0x811c9dc5;
+  let h2 = 0x01000193;
+  for (let i = 0; i < seed.length; i++) {
+    h1 = Math.imul(h1 ^ seed.charCodeAt(i), 0x01000193) >>> 0;
+    h2 = Math.imul(h2 + seed.charCodeAt(i), 0x85ebca6b) >>> 0;
+  }
+  const part = (n: number) => n.toString(16).padStart(8, "0").slice(0, 4).toUpperCase();
+  return `${part(h1)}-${part(h2)}`;
 }

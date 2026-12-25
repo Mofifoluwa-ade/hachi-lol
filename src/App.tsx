@@ -186,7 +186,7 @@ export default function App() {
     !done
       ? link
       : privacy !== "off"
-        ? `Locked my eight calls for 2027.\n\nNo, you cannot see them. It is private.\n\nScore me in December.\n\n${link}`
+        ? `Locked my eight calls for 2027.\n\nNo, you cannot see them. It is private.\n\nScore me in December.\n\n${window.location.origin}${window.location.pathname}`
         : topicPicks.length === 3
           ? `Hachi says I am ${tribe(topicPicks).title}.\n\nBig on ${topicPicks
               .map((p) => p.topic.label)
@@ -200,46 +200,146 @@ export default function App() {
     <main className="page">
       <header className="top">
         <span className="logo">八 hachi</span>
-        <span className="top-note">eight moments · eight calls</span>
+        <span className="top-note">hachi means eight</span>
       </header>
 
       {stage === "intro" && (
-        <section className="intro">
-          <h1>Your 2026 in eight moments.</h1>
-          <p className="lede">
-            Paste a wallet address. Hachi reads what you actually did:
-            your best trade, your worst, your degen hour.
-          </p>
-          <p className="lede">
-            Then you lock eight calls for 2027. One receipt for the year
-            behind you, one for the year ahead.
-          </p>
-          <label className="name-field">
-            EVM or Solana address
-            <input
-              value={address}
-              onChange={(e) => setAddress(e.target.value)}
-              onKeyDown={(e) => e.key === "Enter" && runScan()}
-              placeholder="0x… or Solana address"
-              autoComplete="off"
-              autoCapitalize="off"
-              spellCheck={false}
-            />
-          </label>
-          {scanError && <p className="error">{scanError}</p>}
-          <button className="cta" onClick={runScan}>
-            Read my wallet
-          </button>
-          <button className="secondary" onClick={startTopics}>
-            No wallet? Pick what you are big on
-          </button>
-          <button className="ghost" onClick={startCalls}>
-            Skip both, just make my calls
-          </button>
-          <p className="fine">
-            Read-only. Hachi never asks you to connect or sign.
-          </p>
-        </section>
+        <>
+          <section className="hero">
+            <div className="hero-copy">
+              <h1>
+                Eight moments.
+                <br />
+                Eight calls.
+              </h1>
+              <p className="lede">
+                Hachi reads your 2026 from your wallet, names what you
+                were, then makes you call 2027. Both end up on a receipt.
+                December scores you.
+              </p>
+              <label className="name-field">
+                EVM or Solana address
+                <input
+                  value={address}
+                  onChange={(e) => setAddress(e.target.value)}
+                  onKeyDown={(e) => e.key === "Enter" && runScan()}
+                  placeholder="0x… or Solana address"
+                  autoComplete="off"
+                  autoCapitalize="off"
+                  spellCheck={false}
+                />
+              </label>
+              {scanError && <p className="error">{scanError}</p>}
+              <button className="cta" onClick={runScan}>
+                Read my wallet
+              </button>
+              <button className="secondary" onClick={startTopics}>
+                No wallet? Pick what you are big on
+              </button>
+              <button className="ghost" onClick={startCalls}>
+                Skip both, just make my calls
+              </button>
+              <p className="fine">
+                Read-only. Nothing to connect, nothing to sign.
+              </p>
+            </div>
+            <div className="hero-receipt" aria-hidden="true">
+              <div className="receipt sample">
+                <p className="receipt-logo">八</p>
+                <p className="receipt-brand">H A C H I</p>
+                <p className="receipt-sub">it is private</p>
+                <div className="receipt-rule" />
+                <ol className="receipt-rows">
+                  <li>
+                    <span className="receipt-label">1. Privacy</span>
+                    <span className="moment-value">building</span>
+                  </li>
+                  <li>
+                    <span className="receipt-label">2. AI agents</span>
+                    <span className="moment-value">building</span>
+                  </li>
+                  <li>
+                    <span className="receipt-label">3. Stablecoins</span>
+                    <span className="moment-value">believing</span>
+                  </li>
+                </ol>
+                <div className="receipt-rule" />
+                <ol className="receipt-rows">
+                  {[72, 58, 66, 52, 70, 60, 64, 56].map((w, i) => (
+                    <li key={i}>
+                      <span className="redacted" style={{ width: `${w}%` }} />
+                      <span className="redacted" style={{ width: "18%" }} />
+                    </li>
+                  ))}
+                </ol>
+                <p className="private-stamp">PRIVATE</p>
+                <div className="receipt-rule" />
+                <p className="receipt-verdict">Privacy Realist</p>
+                <p className="receipt-line">
+                  Ships shielded, lets agents spend.
+                </p>
+                <p className="receipt-foot">score me in Dec 2027</p>
+              </div>
+            </div>
+          </section>
+
+          <section className="landing">
+            <h2>How it works</h2>
+            <ol className="steps">
+              <li>
+                <span className="step-num">1</span>
+                <div>
+                  <h3>Get read</h3>
+                  <p>
+                    Paste an address and Hachi prints your 2026 in eight
+                    moments: best trade, worst trade, degen hour. No
+                    wallet? Pick the three topics you are big on instead.
+                  </p>
+                </div>
+              </li>
+              <li>
+                <span className="step-num">2</span>
+                <div>
+                  <h3>Get named</h3>
+                  <p>
+                    Liquidity Donor. Privacy Realist. Full Degen. The
+                    receipt says what you were, in one line.
+                  </p>
+                </div>
+              </li>
+              <li>
+                <span className="step-num">3</span>
+                <div>
+                  <h3>Lock eight calls</h3>
+                  <p>
+                    Tap a side on eight 2027 questions built around you.
+                    The receipt is dated. Post it, or keep it private and
+                    post the redacted one.
+                  </p>
+                </div>
+              </li>
+            </ol>
+
+            <h2>Big on what?</h2>
+            <p className="context">
+              Privacy, perps, prediction markets, AI agents, tokenized
+              stocks, stablecoins, memecoins, BTC. Pick three, say whether
+              you are building, trading or believing, and your questions
+              change with you.
+            </p>
+            <button className="secondary" onClick={startTopics}>
+              Pick my three topics
+            </button>
+
+            <h2>Keep it private</h2>
+            <p className="context">
+              At the end Hachi asks if the receipt should stay private.
+              Say yes and you post black bars and a stamp. The proof code
+              on the receipt still scores you in December. Nobody sees
+              the calls.
+            </p>
+          </section>
+        </>
       )}
 
       {stage === "scanning" && (
@@ -435,7 +535,7 @@ export default function App() {
                 <p className="fine">
                   {privacy === "off"
                     ? "Post the real receipt. Or redact it and post the joke."
-                    : "The link still holds your picks for December. The picture shows nothing."}
+                    : "The post carries no picks. Your copy link still proves them in December."}
                 </p>
               </div>
               <label className="name-field">

@@ -1,4 +1,4 @@
-import { CALLS, prettyDate, verdict, type Picks } from "../lib/eight";
+import { CALLS, prettyDate, proofCode, verdict, type Picks } from "../lib/eight";
 import type { ScanResult } from "../lib/wallet";
 import {
   callsForTopics,
@@ -52,6 +52,9 @@ export default function Card({
       <p className="receipt-foot">
         receipt #{v.receiptNo} of 256 · {prettyDate(date)}
       </p>
+      {mode !== "off" && (
+        <p className="receipt-foot">proof {proofCode(picks.join("") + date)}</p>
+      )}
       <p className="receipt-foot">score me in Dec 2027 · hachi-lol.netlify.app</p>
     </div>
   );
@@ -153,6 +156,11 @@ export function TopicReceipt({
       <p className="receipt-foot">
         {prettyDate(date)} · score me in Dec 2027
       </p>
+      {mode !== "off" && (
+        <p className="receipt-foot">
+          proof {proofCode(picks.map((p) => p.topic.id + p.role).join("|") + answers.join("") + date)}
+        </p>
+      )}
       <p className="receipt-foot">hachi-lol.netlify.app</p>
     </div>
   );
