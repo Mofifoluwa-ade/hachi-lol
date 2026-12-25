@@ -1,31 +1,33 @@
 # hachi.lol
 
-Your top eight. Everyone else got dropped.
+Eight seats. Everyone else got dropped.
 
-Pick your eight bags, builders, projects or calls. Get a card, post it, and
-let people argue about who should not be there. Hachi (八) means eight.
-That is the whole thesis.
+Pick your top eight bags, builders, projects or calls. Post the card.
+Hachi (八) means eight.
 
-Live: https://mofifoluwa-ade.github.io/hachi-lol/
+## Plainly
 
-## How it works
+- No wallet, no connect button, no token, no account.
+- You type names. Hachi makes a ranking card.
+- The share link holds your eight. Anyone who opens it can remix it.
+- Download is a 1080×1350 PNG, made in your browser.
 
-- One static page. No account, no wallet, no token, no backend.
-- Your eight is encoded into the share link itself, so anyone who opens
-  it sees your card and can remix it into their own.
-- Download renders a 1080×1350 PNG card in the browser.
-- Drafts autosave to local storage on your device only.
+## Stack
 
-## Run it
+React and TypeScript with Vite.
 
-Open `index.html`, or serve the folder with any static server:
+- `src/App.tsx`: story, builder, sharing
+- `src/components/Card.tsx`: card preview
+- `src/lib/eight.ts`: categories, suggestions, link encoding, PNG export
+
+## Run
 
 ```sh
-python3 -m http.server 8000
+npm install
+npm run dev
 ```
 
-## Custom domain
+## Ship
 
-Point `hachi.lol` DNS at GitHub Pages and set it as the custom domain in
-the repository's Pages settings. Until then the site lives at the
-github.io address above.
+Hosted on Netlify. `netlify.toml` builds with `npm run build` and
+publishes `dist`. Push to `main` and Netlify deploys.
