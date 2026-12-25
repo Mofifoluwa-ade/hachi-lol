@@ -257,7 +257,7 @@ export function downloadReceipt(picks: Picks, name: string, date: string, mode: 
   ctx.font = "400 25px ui-monospace, monospace";
   ctx.fillStyle = "#6e675a";
   ctx.fillText(`receipt #${v.receiptNo} of 256 · ${prettyDate(date)}${mode !== "off" && proof ? ` · proof ${proof}` : ""}`, W / 2, footY + 138);
-  ctx.fillText("score me in Dec 2027 · hachi-lol.netlify.app", W / 2, footY + 178);
+  ctx.fillText("score me in Dec 2027 · hachi-lol.vercel.app", W / 2, footY + 178);
 
   const a = document.createElement("a");
   a.href = canvas.toDataURL("image/png");

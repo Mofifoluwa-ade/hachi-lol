@@ -44,5 +44,5 @@ npm run dev
 
 ## Ship
 
-Hosted on Netlify. `netlify.toml` builds with `npm run build` and
+Hosted on Vercel. `vercel.json` rewrites to the SPA; Vercel builds with `npm run build` and
 publishes `dist`. Push to `main` and Netlify deploys.

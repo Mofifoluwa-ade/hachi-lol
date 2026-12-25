@@ -57,7 +57,7 @@ export default function Card({
       {mode !== "off" && (
         <p className="receipt-foot">proof {proof ?? proofCode(picks.join("") + date)}</p>
       )}
-      <p className="receipt-foot">score me in Dec 2027 · hachi-lol.netlify.app</p>
+      <p className="receipt-foot">score me in Dec 2027 · hachi-lol.vercel.app</p>
     </div>
   );
 }
@@ -84,7 +84,7 @@ export function MomentsCard({ scan }: { scan: ScanResult }) {
       <p className="receipt-verdict">{scan.title}</p>
       <p className="receipt-line">{scan.line}</p>
       <p className="receipt-foot">{scan.note}</p>
-      <p className="receipt-foot">hachi-lol.netlify.app</p>
+      <p className="receipt-foot">hachi-lol.vercel.app</p>
     </div>
   );
 }
@@ -165,7 +165,7 @@ export function TopicReceipt({
           proof {proof ?? proofCode(picks.map((p) => p.topic.id + p.role).join("|") + answers.join("") + date)}
         </p>
       )}
-      <p className="receipt-foot">hachi-lol.netlify.app</p>
+      <p className="receipt-foot">hachi-lol.vercel.app</p>
     </div>
   );
 }
@@ -251,7 +251,7 @@ export function CombinedReceipt({
       {mode !== "off" && (
         <p className="receipt-foot">proof {proof ?? proofCode(picks.join("") + date)}</p>
       )}
-      <p className="receipt-foot">score me in Dec 2027 · hachi-lol.netlify.app</p>
+      <p className="receipt-foot">score me in Dec 2027 · hachi-lol.vercel.app</p>
     </div>
   );
 }

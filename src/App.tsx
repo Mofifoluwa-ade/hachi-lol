@@ -536,7 +536,7 @@ export default function App() {
             <p className="receipt-foot">
               {publicProof.date ? prettyDate(publicProof.date) + " · " : ""}proof {publicProof.hash}
             </p>
-            <p className="receipt-foot">score me in Dec 2027 · hachi-lol.netlify.app</p>
+            <p className="receipt-foot">score me in Dec 2027 · hachi-lol.vercel.app</p>
           </div>
           <div className="actions">
             <button className="cta" onClick={restart}>
