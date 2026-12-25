@@ -1,110 +1,109 @@
-export const CATEGORIES = ["Bags", "Projects", "Builders", "Calls"] as const;
-export type Category = (typeof CATEGORIES)[number];
-
-export interface EightState {
-  name: string;
-  handle: string;
-  category: Category;
-  items: string[];
+export interface Call {
+  id: string;
+  question: string;
+  context: string;
+  sides: [string, string];
+  receipt: string;
 }
 
-export const emptyEight = (): EightState => ({
-  name: "",
-  handle: "",
-  category: "Bags",
-  items: Array(8).fill(""),
-});
+// The eight debates actually on the timeline between Christmas and New Year,
+// checked on X on 25 Dec 2026. Prices are as displayed that day.
+export const CALLS: Call[] = [
+  {
+    id: "btc-bottom",
+    question: "BTC bottoms in Q1 2027?",
+    context: "BTC is around $50k this Christmas. Bottom in Q1 is the call all over the timeline.",
+    sides: ["YES", "NO"],
+    receipt: "BTC bottom in Q1",
+  },
+  {
+    id: "btc-ath",
+    question: "BTC makes a new all-time high in 2027?",
+    context: "From $50k, that is a long way back up. Still, people are calling it.",
+    sides: ["YES", "NO"],
+    receipt: "BTC new all-time high",
+  },
+  {
+    id: "eth-hype",
+    question: "Who returns more in 2027?",
+    context: "ETH around $1,600. HYPE around $70. Pick your horse.",
+    sides: ["ETH", "HYPE"],
+    receipt: "Better 2027 return",
+  },
+  {
+    id: "hype-300",
+    question: "HYPE hits $300 in 2027?",
+    context: "$300 is the number people keep posting. That is more than 4x from here.",
+    sides: ["YES", "NO"],
+    receipt: "HYPE hits $300",
+  },
+  {
+    id: "prediction-king",
+    question: "Who runs prediction markets in 2027?",
+    context: "Kalshi took about 70% of volume last week. Polymarket is chasing.",
+    sides: ["KALSHI", "POLYMARKET"],
+    receipt: "Prediction market king",
+  },
+  {
+    id: "zec",
+    question: "ZEC ends 2027 higher than it starts?",
+    context: "Privacy is the live narrative. ZEC is around $815 this Christmas.",
+    sides: ["YES", "NO"],
+    receipt: "ZEC ends 2027 higher",
+  },
+  {
+    id: "alt-season",
+    question: "Alt season in 2027?",
+    context: "Half the timeline says never again. Pick a side.",
+    sides: ["YES", "NO"],
+    receipt: "Alt season",
+  },
+  {
+    id: "agents",
+    question: "AI agents out-trade humans on perps in 2027?",
+    context: "Claude quant bots are the most bookmarked thing on the timeline.",
+    sides: ["YES", "NO"],
+    receipt: "Agents out-trade humans",
+  },
+];
 
-/** One-line explanation of what you are ranking, shown under the picker. */
-export const CATEGORY_HELP: Record<Category, string> = {
-  Bags: "Coins or tokens you hold or rate. Type the name or ticker, like Bitcoin or SOL.",
-  Projects: "Protocols, apps or chains you rate. Type the project name.",
-  Builders: "People whose work you rate. Type a name or an @handle.",
-  Calls: "Predictions you are standing on. Type the call, like “BTC breaks out”.",
-};
+export type Picks = (0 | 1)[];
 
-/** Tap-to-add starting points so nobody stares at eight empty boxes. */
-export const SUGGESTIONS: Record<Category, string[]> = {
-  Bags: ["Bitcoin", "Ethereum", "Solana", "Hyperliquid", "NEAR", "Arbitrum", "Chainlink", "USDC", "Base", "Sui"],
-  Projects: ["Uniswap", "Aave", "Morpho", "Lido", "Jupiter", "EigenLayer", "Polymarket", "Farcaster"],
-  Builders: ["Ships every week", "Answers in public", "Fixes it same day", "Writes the docs", "Reviews my PR", "Still here in the bear"],
-  Calls: ["BTC breaks out", "ETH flips the ratio", "SOL season again", "Rates get cut", "Memes cool off", "The airdrop actually pays"],
-};
-
-export const EXAMPLES: Record<Category, string[]> = {
-  Bags: ["Bitcoin", "Ethereum", "Solana", "Hyperliquid", "NEAR", "Arbitrum", "Chainlink", "USDC"],
-  Projects: ["The one that ships", "The one with users", "The quiet one", "The fork that won", "The testnet legend", "The grant magnet", "The comeback", "The one I use daily"],
-  Builders: ["Ships every week", "Answers in public", "Fixes it same day", "Writes the docs", "Reviews my PR", "Never rugs the roadmap", "Builds in the open", "Still here in the bear"],
-  Calls: ["BTC breaks out", "ETH flips the ratio", "SOL season again", "The airdrop actually pays", "Rates get cut", "The L2 consolidates", "Memes cool off", "I was early, obviously"],
-};
-
-export function seatPlaceholder(category: Category, index: number): string {
-  const first: Record<Category, string> = {
-    Bags: "Seat 1: your number one bag",
-    Projects: "Seat 1: your number one project",
-    Builders: "Seat 1: your number one builder",
-    Calls: "Seat 1: your boldest call",
-  };
-  if (index === 0) return first[category];
-  if (index === 7) return "Seat 8: the last chair";
-  return `Seat ${index + 1}`;
+export function encodePicks(picks: Picks, name: string, date: string): string {
+  const params = new URLSearchParams({ c: picks.join(""), d: date });
+  if (name.trim()) params.set("n", name.trim().slice(0, 32));
+  return params.toString();
 }
 
-/** The whole eight lives in the link. Same format as v1, old links still open. */
-export function encodeState(state: EightState): string {
-  const json = JSON.stringify({
-    n: state.name,
-    h: state.handle,
-    c: state.category,
-    i: state.items,
-  });
-  return btoa(String.fromCharCode(...new TextEncoder().encode(json)))
-    .replaceAll("+", "-")
-    .replaceAll("/", "_")
-    .replaceAll("=", "");
-}
-
-export function decodeState(encoded: string): EightState {
-  const base64 = encoded.replaceAll("-", "+").replaceAll("_", "/");
-  const bytes = Uint8Array.from(atob(base64), (ch) => ch.charCodeAt(0));
-  const data = JSON.parse(new TextDecoder().decode(bytes)) as {
-    n?: unknown;
-    h?: unknown;
-    c?: unknown;
-    i?: unknown;
-  };
+export function decodePicks(
+  search: string,
+): { picks: Picks; name: string; date: string } | null {
+  const params = new URLSearchParams(search);
+  const bits = params.get("c");
+  if (!bits || bits.length !== CALLS.length || /[^01]/.test(bits)) return null;
   return {
-    name: String(data.n ?? "").slice(0, 32),
-    handle: String(data.h ?? "").slice(0, 24),
-    category: CATEGORIES.includes(data.c as Category) ? (data.c as Category) : "Bags",
-    items: Array.from({ length: 8 }, (_, i) =>
-      String((Array.isArray(data.i) ? data.i : [])[i] ?? "").slice(0, 40),
-    ),
+    picks: bits.split("").map((b) => (b === "1" ? 1 : 0)) as Picks,
+    name: (params.get("n") ?? "").slice(0, 32),
+    date: params.get("d") ?? "",
   };
 }
 
-export function shareUrl(state: EightState): string {
-  return `${location.origin}${location.pathname}?s=${encodeState(state)}`;
+export function today(): string {
+  return new Date().toISOString().slice(0, 10);
 }
 
-export function cleanHandle(handle: string): string {
-  const trimmed = handle.trim().replace(/^@+/, "");
-  return trimmed ? `@${trimmed}` : "@handle";
+export function prettyDate(iso: string): string {
+  const d = new Date(`${iso}T12:00:00Z`);
+  if (Number.isNaN(d.getTime())) return iso;
+  return d.toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+  });
 }
 
-export function validate(state: EightState): string {
-  const filled = state.items.map((item) => item.trim()).filter(Boolean);
-  if (filled.length < 8) {
-    const left = 8 - filled.length;
-    return `${left} seat${left === 1 ? "" : "s"} still empty. Fill all eight to share.`;
-  }
-  const seen = new Set(filled.map((item) => item.toLowerCase()));
-  if (seen.size < 8) return "One name is in twice. Somebody has to get dropped.";
-  return "";
-}
-
-/** Renders the share card as a 1080×1350 PNG, entirely in the browser. */
-export function downloadCard(state: EightState): void {
+export function downloadReceipt(picks: Picks, name: string, date: string): void {
   const W = 1080;
   const H = 1350;
   const canvas = document.createElement("canvas");
@@ -113,99 +112,78 @@ export function downloadCard(state: EightState): void {
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
 
-  const roundRect = (x: number, y: number, w: number, h: number, r: number) => {
-    ctx.beginPath();
-    ctx.moveTo(x + r, y);
-    ctx.arcTo(x + w, y, x + w, y + h, r);
-    ctx.arcTo(x + w, y + h, x, y + h, r);
-    ctx.arcTo(x, y + h, x, y, r);
-    ctx.arcTo(x, y, x + w, y, r);
-    ctx.closePath();
-  };
-  const fitFont = (text: string, weight: string, size: number, maxWidth: number) => {
-    let s = size;
-    ctx.font = `${weight} ${s}px system-ui, sans-serif`;
-    while (ctx.measureText(text).width > maxWidth && s > 20) {
-      s -= 2;
-      ctx.font = `${weight} ${s}px system-ui, sans-serif`;
-    }
-  };
-
-  ctx.fillStyle = "#fffaf2";
+  ctx.fillStyle = "#12081f";
   ctx.fillRect(0, 0, W, H);
-  const gradient = ctx.createLinearGradient(0, 0, W, 430);
-  gradient.addColorStop(0, "#5b21b6");
-  gradient.addColorStop(0.6, "#9333ea");
-  gradient.addColorStop(1, "#c026d3");
-  ctx.fillStyle = gradient;
-  ctx.fillRect(0, 0, W, 430);
 
-  ctx.fillStyle = "rgba(255,255,255,.16)";
-  ctx.font = "800 300px system-ui, sans-serif";
-  ctx.textAlign = "right";
-  ctx.fillText("八", W - 30, 290);
-  ctx.textAlign = "left";
-
+  // Receipt paper
+  const x = 90;
+  const y = 70;
+  const w = W - 180;
+  const h = H - 140;
+  ctx.fillStyle = "#faf7f0";
   ctx.beginPath();
-  ctx.arc(150, 140, 78, 0, Math.PI * 2);
-  ctx.fillStyle = "#ffffff";
+  ctx.roundRect(x, y, w, h, 28);
   ctx.fill();
-  ctx.fillStyle = "#6d28d9";
+
+  ctx.fillStyle = "#17102a";
   ctx.textAlign = "center";
-  ctx.font = "800 76px system-ui, sans-serif";
-  ctx.fillText((state.name.trim()[0] ?? "八").toUpperCase(), 150, 168);
-  ctx.textAlign = "left";
+  ctx.font = "700 34px ui-monospace, monospace";
+  ctx.fillText("H A C H I", W / 2, y + 84);
+  ctx.font = "400 25px ui-monospace, monospace";
+  ctx.fillStyle = "#6b6285";
+  ctx.fillText("eight calls for 2027", W / 2, y + 128);
 
-  ctx.fillStyle = "#ffffff";
-  fitFont(state.name.trim() || "Your name", "850", 72, W - 140);
-  ctx.fillText(state.name.trim() || "Your name", 70, 310);
-  ctx.font = "650 40px system-ui, sans-serif";
-  ctx.globalAlpha = 0.88;
-  ctx.fillText(cleanHandle(state.handle), 70, 368);
-  ctx.globalAlpha = 1;
+  ctx.strokeStyle = "#d8d2e6";
+  ctx.setLineDash([8, 8]);
+  ctx.beginPath();
+  ctx.moveTo(x + 56, y + 168);
+  ctx.lineTo(x + w - 56, y + 168);
+  ctx.stroke();
+  ctx.setLineDash([]);
 
-  const category = `TOP 8 ${state.category}`.toUpperCase();
-  ctx.font = "850 30px system-ui, sans-serif";
-  const categoryWidth = ctx.measureText(category).width + 52;
-  roundRect(W - 70 - categoryWidth, 322, categoryWidth, 58, 29);
-  ctx.fillStyle = "rgba(255,255,255,.18)";
-  ctx.fill();
-  ctx.fillStyle = "#ffffff";
-  ctx.fillText(category, W - 70 - categoryWidth + 26, 362);
-
-  let y = 520;
-  state.items.forEach((item, i) => {
-    roundRect(70, y - 46, 64, 64, 18);
-    ctx.fillStyle = i === 0 ? "#6d28d9" : "#f1e7ff";
-    ctx.fill();
-    ctx.fillStyle = i === 0 ? "#ffffff" : "#6d28d9";
-    ctx.font = "850 34px system-ui, sans-serif";
-    ctx.textAlign = "center";
-    ctx.fillText(String(i + 1), 102, y);
+  const rowTop = y + 248;
+  const rowH = 96;
+  CALLS.forEach((call, i) => {
+    const ry = rowTop + i * rowH;
+    const side = call.sides[picks[i]];
     ctx.textAlign = "left";
-    ctx.fillStyle = "#241243";
-    fitFont(item.trim(), "750", 46, W - 240);
-    ctx.fillText(item.trim(), 168, y);
-    if (i < 7) {
-      ctx.strokeStyle = "#eadff5";
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(70, y + 34);
-      ctx.lineTo(W - 70, y + 34);
-      ctx.stroke();
-    }
-    y += 92;
+    ctx.fillStyle = "#17102a";
+    ctx.font = "600 33px ui-monospace, monospace";
+    ctx.fillText(`${i + 1}. ${call.receipt}`, x + 56, ry);
+    // Side chip
+    ctx.font = "700 27px ui-monospace, monospace";
+    const tw = ctx.measureText(side).width;
+    const chipW = tw + 44;
+    const chipX = x + w - 56 - chipW;
+    ctx.fillStyle = picks[i] === 0 ? "#0d7a4f" : "#b4232a";
+    ctx.beginPath();
+    ctx.roundRect(chipX, ry - 38, chipW, 52, 26);
+    ctx.fill();
+    ctx.fillStyle = "#ffffff";
+    ctx.textAlign = "center";
+    ctx.fillText(side, chipX + chipW / 2, ry - 2);
   });
 
-  ctx.fillStyle = "#7c6aa0";
-  ctx.font = "750 34px system-ui, sans-serif";
-  ctx.fillText("Who got dropped?", 70, H - 56);
-  ctx.fillStyle = "#6d28d9";
-  ctx.textAlign = "right";
-  ctx.fillText("hachi.lol", W - 70, H - 56);
+  const footY = rowTop + CALLS.length * rowH + 34;
+  ctx.strokeStyle = "#d8d2e6";
+  ctx.setLineDash([8, 8]);
+  ctx.beginPath();
+  ctx.moveTo(x + 56, footY - 58);
+  ctx.lineTo(x + w - 56, footY - 58);
+  ctx.stroke();
+  ctx.setLineDash([]);
 
-  const link = document.createElement("a");
-  link.download = "hachi-top-eight.png";
-  link.href = canvas.toDataURL("image/png");
-  link.click();
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#17102a";
+  ctx.font = "700 32px ui-monospace, monospace";
+  ctx.fillText(name.trim() ? name.trim() : "locked in", W / 2, footY + 6);
+  ctx.font = "400 25px ui-monospace, monospace";
+  ctx.fillStyle = "#6b6285";
+  ctx.fillText(`${prettyDate(date)} · score me in Dec 2027`, W / 2, footY + 52);
+  ctx.fillText("hachi-lol.netlify.app", W / 2, footY + 96);
+
+  const a = document.createElement("a");
+  a.href = canvas.toDataURL("image/png");
+  a.download = "hachi-eight-calls-2027.png";
+  a.click();
 }

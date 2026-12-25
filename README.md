@@ -1,24 +1,33 @@
 # hachi.lol
 
-Eight seats. Everyone else got dropped.
+Eight calls for 2027. Eight taps, one dated receipt.
 
-Pick your top eight bags, builders, projects or calls. Post the card.
+Everyone posts 2027 predictions between Christmas and New Year.
+Hachi makes you pick a side on the eight debates on the timeline,
+then gives you a receipt to post. December decides who was right.
 Hachi (八) means eight.
 
 ## Plainly
 
 - No wallet, no connect button, no token, no account.
-- You type names. Hachi makes a ranking card.
-- The share link holds your eight. Anyone who opens it can remix it.
-- Download is a 1080×1350 PNG, made in your browser.
+- Tap a side on eight calls. That is the whole flow.
+- The share link holds your picks and the date you made them.
+  Anyone who opens it sees your receipt and can make their own.
+- Download is a 1080x1350 PNG receipt, made in your browser.
+
+## The eight calls
+
+Checked against X on 25 Dec 2026: BTC bottom in Q1, BTC new
+all-time high, ETH vs HYPE, HYPE $300, Kalshi vs Polymarket,
+ZEC, alt season, and AI agents out-trading humans on perps.
 
 ## Stack
 
 React and TypeScript with Vite.
 
-- `src/App.tsx`: story, builder, sharing
-- `src/components/Card.tsx`: card preview
-- `src/lib/eight.ts`: categories, suggestions, link encoding, PNG export
+- `src/App.tsx`: intro, eight taps, receipt, sharing
+- `src/components/Card.tsx`: the receipt
+- `src/lib/eight.ts`: the calls, link encoding, PNG export
 
 ## Run
 

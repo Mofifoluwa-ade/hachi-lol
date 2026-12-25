@@ -1,31 +1,37 @@
-import { cleanHandle, type EightState } from "../lib/eight";
+import { CALLS, prettyDate, type Picks } from "../lib/eight";
 
-export default function Card({ state }: { state: EightState }) {
+export default function Card({
+  picks,
+  name,
+  date,
+}: {
+  picks: Picks;
+  name: string;
+  date: string;
+}) {
   return (
-    <div className="card" aria-label="Preview of your card">
-      <div className="card-head">
-        <div className="big-eight" aria-hidden="true">
-          八
-        </div>
-        <div className="avatar">{(state.name.trim()[0] ?? "八").toUpperCase()}</div>
-        <div className="card-name">{state.name.trim() || "Your name"}</div>
-        <div className="card-handle">{cleanHandle(state.handle)}</div>
-        <div className="card-cat">Top 8 {state.category.toLowerCase()}</div>
-      </div>
-      <ol className="card-list">
-        {state.items.map((item, i) => (
-          <li key={i}>
-            <span className="n">{i + 1}</span>
-            <span className={item.trim() ? undefined : "empty"}>
-              {item.trim() || "Empty seat"}
+    <div className="receipt" aria-label="Your eight calls receipt">
+      <p className="receipt-brand">H A C H I</p>
+      <p className="receipt-sub">eight calls for 2027</p>
+      <div className="receipt-rule" />
+      <ol className="receipt-rows">
+        {CALLS.map((call, i) => (
+          <li key={call.id}>
+            <span className="receipt-label">
+              {i + 1}. {call.receipt}
+            </span>
+            <span className={picks[i] === 0 ? "chip chip-yes" : "chip chip-no"}>
+              {call.sides[picks[i]]}
             </span>
           </li>
         ))}
       </ol>
-      <div className="card-foot">
-        <span>Who got dropped?</span>
-        <b>hachi.lol</b>
-      </div>
+      <div className="receipt-rule" />
+      <p className="receipt-name">{name.trim() ? name.trim() : "locked in"}</p>
+      <p className="receipt-foot">
+        {prettyDate(date)} · score me in Dec 2027
+      </p>
+      <p className="receipt-foot">hachi-lol.netlify.app</p>
     </div>
   );
 }
