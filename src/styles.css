@@ -795,3 +795,19 @@ input::placeholder { color: #7d7462; }
 .progress { background: var(--paper-2); }
 .progress-fill { background: var(--stamp); }
 .fine, .foot, .top-note { color: var(--pencil); }
+
+/* Layout pass: the dark flip alone kept the old skeleton.
+   Full-bleed sections, receipt breaks the grid, type does the work. */
+.redacted { background: #1b1710; }
+.hero { padding: 72px 0 88px; gap: 72px; }
+h1 { font-size: clamp(56px, 9.5vw, 118px); }
+.landing { max-width: none; }
+.landing h2 { font-size: clamp(38px, 6vw, 64px); text-transform: uppercase; }
+.steps { grid-template-columns: repeat(3, 1fr); gap: 40px; }
+.step-num { font-size: 56px; color: var(--stamp); }
+.topic-grid { max-width: none; }
+.done, .topics, .calls { max-width: 760px; }
+@media (max-width: 760px) {
+  .steps { grid-template-columns: 1fr; gap: 20px; }
+  .hero { padding: 40px 0 56px; }
+}
