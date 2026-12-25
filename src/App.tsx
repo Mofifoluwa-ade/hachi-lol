@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import Card, { MomentsCard } from "./components/Card";
+import Card, { MomentsCard, TopicReceipt } from "./components/Card";
 import {
   CALLS,
   decodePicks,
@@ -7,28 +7,73 @@ import {
   encodePicks,
   today,
   verdict,
+  type Call,
   type Picks,
 } from "./lib/eight";
 import { detectAddress, scanWallet, type ScanResult } from "./lib/wallet";
+import {
+  ROLES,
+  TOPICS,
+  callsForTopics,
+  decodeTopicPicks,
+  downloadTopicReceipt,
+  encodeTopicPicks,
+  tribe,
+  type PrivacyMode,
+  type Role,
+  type Topic,
+  type TopicPick,
+} from "./lib/topics";
 
-type Stage = "intro" | "scanning" | "moments" | "calls" | "receipt";
+type Stage =
+  | "intro"
+  | "scanning"
+  | "moments"
+  | "topics"
+  | "roles"
+  | "calls"
+  | "receipt";
 
 export default function App() {
-  const shared = useMemo(() => decodePicks(window.location.search), []);
-  const [stage, setStage] = useState<Stage>(shared ? "receipt" : "intro");
+  const sharedTopics = useMemo(
+    () => decodeTopicPicks(window.location.search),
+    [],
+  );
+  const shared = useMemo(
+    () => (sharedTopics ? null : decodePicks(window.location.search)),
+    [sharedTopics],
+  );
+  const [stage, setStage] = useState<Stage>(
+    shared || sharedTopics ? "receipt" : "intro",
+  );
   const [step, setStep] = useState(0);
-  const [picks, setPicks] = useState<Picks>(shared?.picks ?? []);
-  const [name, setName] = useState(shared?.name ?? "");
-  const [date, setDate] = useState(shared?.date || today());
+  const [picks, setPicks] = useState<Picks>(
+    sharedTopics?.answers ?? shared?.picks ?? [],
+  );
+  const [name, setName] = useState(sharedTopics?.name ?? shared?.name ?? "");
+  const [date, setDate] = useState(sharedTopics?.date || shared?.date || today());
   const [copied, setCopied] = useState(false);
-  const [fromShared, setFromShared] = useState(Boolean(shared));
+  const [fromShared, setFromShared] = useState(Boolean(shared || sharedTopics));
   const [address, setAddress] = useState("");
   const [scan, setScan] = useState<ScanResult | null>(null);
   const [scanError, setScanError] = useState("");
+  const [chosen, setChosen] = useState<Topic[]>(
+    sharedTopics?.picks.map((p) => p.topic) ?? [],
+  );
+  const [topicPicks, setTopicPicks] = useState<TopicPick[]>(
+    sharedTopics?.picks ?? [],
+  );
+  const [privacy, setPrivacy] = useState<PrivacyMode>("off");
 
-  const done = picks.length === CALLS.length;
+  const topicCalls = topicPicks.length === 3 ? callsForTopics(topicPicks) : null;
+  const activeCalls: (Call & { tag?: string })[] = topicCalls ?? CALLS;
+  const done = picks.length === 8;
   const link = done
-    ? `${window.location.origin}${window.location.pathname}?${encodePicks(picks, name, date)}`
+    ? `${window.location.origin}${window.location.pathname}?${
+        topicPicks.length === 3
+          ? encodeTopicPicks(topicPicks, picks, name, date)
+          : encodePicks(picks, name, date)
+      }`
     : window.location.href;
 
   async function runScan() {
@@ -49,10 +94,50 @@ export default function App() {
   }
 
   function startCalls() {
+    setTopicPicks([]);
     setPicks([]);
     setStep(0);
     setDate(today());
+    setPrivacy("off");
     setFromShared(false);
+    setStage("calls");
+  }
+
+  function startTopics() {
+    setChosen([]);
+    setTopicPicks([]);
+    setPicks([]);
+    setStep(0);
+    setPrivacy("off");
+    setFromShared(false);
+    setStage("topics");
+  }
+
+  function toggleTopic(topic: Topic) {
+    setChosen((prev) =>
+      prev.some((t) => t.id === topic.id)
+        ? prev.filter((t) => t.id !== topic.id)
+        : prev.length < 3
+          ? [...prev, topic]
+          : prev,
+    );
+  }
+
+  function confirmTopics() {
+    setTopicPicks(chosen.map((topic) => ({ topic, role: "believing" })));
+    setStage("roles");
+  }
+
+  function setRole(topicId: string, role: Role) {
+    setTopicPicks((prev) =>
+      prev.map((p) => (p.topic.id === topicId ? { ...p, role } : p)),
+    );
+  }
+
+  function confirmRoles() {
+    setPicks([]);
+    setStep(0);
+    setDate(today());
     setStage("calls");
   }
 
@@ -61,6 +146,9 @@ export default function App() {
     setAddress("");
     setPicks([]);
     setStep(0);
+    setChosen([]);
+    setTopicPicks([]);
+    setPrivacy("off");
     setFromShared(false);
     setStage("intro");
   }
@@ -68,7 +156,7 @@ export default function App() {
   function pick(side: 0 | 1) {
     const next = [...picks.slice(0, step), side] as Picks;
     setPicks(next);
-    if (step + 1 >= CALLS.length) {
+    if (step + 1 >= 8) {
       setStage("receipt");
     } else {
       setStep(step + 1);
@@ -77,7 +165,7 @@ export default function App() {
 
   function back() {
     if (step === 0) {
-      setStage(scan ? "moments" : "intro");
+      setStage(topicPicks.length === 3 ? "roles" : scan ? "moments" : "intro");
       return;
     }
     setStep(step - 1);
@@ -95,18 +183,24 @@ export default function App() {
   }
 
   const shareText = encodeURIComponent(
-    done
-      ? scan
-        ? `Hachi read my wallet: ${scan.title}. Then I locked my eight calls for 2027.\n\nScore me in December.\n\n${link}`
-        : `My eight calls for 2027. Locked.\n\nHachi says I am ${verdict(picks).title}.\n\nScore me in December.\n\n${link}`
-      : link,
+    !done
+      ? link
+      : privacy !== "off"
+        ? `Locked my eight calls for 2027.\n\nNo, you cannot see them. It is private.\n\nScore me in December.\n\n${link}`
+        : topicPicks.length === 3
+          ? `Hachi says I am ${tribe(topicPicks).title}.\n\nBig on ${topicPicks
+              .map((p) => p.topic.label)
+              .join(", ")}. Eight calls locked for 2027.\n\nScore me in December.\n\n${link}`
+          : scan
+            ? `Hachi read my wallet: ${scan.title}. Then I locked my eight calls for 2027.\n\nScore me in December.\n\n${link}`
+            : `My eight calls for 2027. Locked.\n\nHachi says I am ${verdict(picks).title}.\n\nScore me in December.\n\n${link}`,
   );
 
   return (
     <main className="page">
       <header className="top">
         <span className="logo">八 hachi</span>
-        <span className="top-note">paste an address · nothing to connect</span>
+        <span className="top-note">eight moments · eight calls</span>
       </header>
 
       {stage === "intro" && (
@@ -136,8 +230,11 @@ export default function App() {
           <button className="cta" onClick={runScan}>
             Read my wallet
           </button>
-          <button className="secondary" onClick={startCalls}>
-            Skip the scan, just make my calls
+          <button className="secondary" onClick={startTopics}>
+            No wallet? Pick what you are big on
+          </button>
+          <button className="ghost" onClick={startCalls}>
+            Skip both, just make my calls
           </button>
           <p className="fine">
             Read-only. Hachi never asks you to connect or sign.
@@ -166,8 +263,87 @@ export default function App() {
           <button className="cta" onClick={startCalls}>
             Now lock my eight calls for 2027
           </button>
-          <button className="secondary" onClick={restart}>
+          <button className="secondary" onClick={startTopics}>
+            Or pick what you are big on instead
+          </button>
+          <button className="ghost" onClick={restart}>
             Scan a different wallet
+          </button>
+        </section>
+      )}
+
+      {stage === "topics" && (
+        <section className="topics">
+          <p className="step-count">No wallet needed</p>
+          <h2>What are you big on?</h2>
+          <p className="context">
+            Pick three, in order. Your first pick is your main thing.
+            Hachi names your tribe and builds your eight calls around them.
+          </p>
+          <div className="topic-grid">
+            {TOPICS.map((topic) => {
+              const idx = chosen.findIndex((t) => t.id === topic.id);
+              return (
+                <button
+                  key={topic.id}
+                  className={idx >= 0 ? "topic topic-on" : "topic"}
+                  onClick={() => toggleTopic(topic)}
+                  aria-pressed={idx >= 0}
+                >
+                  <span className="topic-head">
+                    <span className="topic-label">{topic.label}</span>
+                    {idx >= 0 && <span className="topic-num">{idx + 1}</span>}
+                  </span>
+                  <span className="topic-blurb">{topic.blurb}</span>
+                </button>
+              );
+            })}
+          </div>
+          <button
+            className="cta"
+            onClick={confirmTopics}
+            disabled={chosen.length !== 3}
+            style={chosen.length !== 3 ? { opacity: 0.45 } : undefined}
+          >
+            {chosen.length === 3
+              ? "These three"
+              : `Pick ${3 - chosen.length} more`}
+          </button>
+          <button className="ghost" onClick={restart}>
+            ← Back
+          </button>
+        </section>
+      )}
+
+      {stage === "roles" && (
+        <section className="topics">
+          <p className="step-count">One more tap each</p>
+          <h2>How are you in it?</h2>
+          <p className="context">
+            Building, trading or believing. Your role changes your questions.
+          </p>
+          {topicPicks.map((p) => (
+            <div key={p.topic.id} className="role-row">
+              <p className="role-topic">{p.topic.label}</p>
+              <div className="role-options">
+                {ROLES.map((r) => (
+                  <button
+                    key={r.id}
+                    className={p.role === r.id ? "role role-on" : "role"}
+                    onClick={() => setRole(p.topic.id, r.id)}
+                    aria-pressed={p.role === r.id}
+                  >
+                    {r.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          ))}
+          <button className="cta" onClick={confirmRoles}>
+            Name my tribe, make my calls
+          </button>
+          <button className="ghost" onClick={() => setStage("topics")}>
+            ← Change topics
           </button>
         </section>
       )}
@@ -177,18 +353,21 @@ export default function App() {
           <div className="progress" aria-label={`Call ${step + 1} of 8`}>
             <div
               className="progress-fill"
-              style={{ width: `${((step + 1) / CALLS.length) * 100}%` }}
+              style={{ width: `${((step + 1) / 8) * 100}%` }}
             />
           </div>
-          <p className="step-count">Call {step + 1} of 8</p>
-          <h2>{CALLS[step].question}</h2>
-          <p className="context">{CALLS[step].context}</p>
+          <p className="step-count">
+            Call {step + 1} of 8
+            {activeCalls[step].tag ? ` · ${activeCalls[step].tag}` : ""}
+          </p>
+          <h2>{activeCalls[step].question}</h2>
+          <p className="context">{activeCalls[step].context}</p>
           <div className="sides">
             <button className="side side-yes" onClick={() => pick(0)}>
-              {CALLS[step].sides[0]}
+              {activeCalls[step].sides[0]}
             </button>
             <button className="side side-no" onClick={() => pick(1)}>
-              {CALLS[step].sides[1]}
+              {activeCalls[step].sides[1]}
             </button>
           </div>
           <button className="ghost" onClick={back}>
@@ -199,26 +378,76 @@ export default function App() {
 
       {stage === "receipt" && done && (
         <section className="done">
-          <h2>{fromShared ? "Their eight calls." : "Locked in."}</h2>
+          <h2>
+            {fromShared
+              ? "Their receipt."
+              : topicPicks.length === 3
+                ? `${tribe(topicPicks).title}.`
+                : "Locked in."}
+          </h2>
           <p className="context">
             {fromShared
               ? "This receipt is dated. Make your own and compare in December."
-              : scan
-                ? `${scan.title} in 2026. Now December 2027 decides the rest.`
-                : "Post the receipt. December decides who was right."}
+              : privacy !== "off"
+                ? "Proof without disclosure. December still scores you."
+                : topicPicks.length === 3
+                  ? tribe(topicPicks).line
+                  : scan
+                    ? `${scan.title} in 2026. Now December 2027 decides the rest.`
+                    : "Post the receipt. December decides who was right."}
           </p>
-          <Card picks={picks} name={name} date={date} />
+          {topicPicks.length === 3 ? (
+            <TopicReceipt
+              picks={topicPicks}
+              answers={picks}
+              name={name}
+              date={date}
+              mode={fromShared ? "off" : privacy}
+            />
+          ) : (
+            <Card picks={picks} name={name} date={date} mode={fromShared ? "off" : privacy} />
+          )}
           {scan && !fromShared && <MomentsCard scan={scan} />}
           {!fromShared && (
-            <label className="name-field">
-              Put your name or handle on it (optional)
-              <input
-                value={name}
-                onChange={(e) => setName(e.target.value.slice(0, 32))}
-                placeholder="@yourhandle"
-                autoComplete="off"
-              />
-            </label>
+            <>
+              <div className="privacy-ask">
+                <p className="privacy-q">Keep it private?</p>
+                <div className="role-options">
+                  <button
+                    className={privacy === "off" ? "role role-on" : "role"}
+                    onClick={() => setPrivacy("off")}
+                  >
+                    Show everything
+                  </button>
+                  <button
+                    className={privacy === "partial" ? "role role-on" : "role"}
+                    onClick={() => setPrivacy("partial")}
+                  >
+                    Hide my calls
+                  </button>
+                  <button
+                    className={privacy === "full" ? "role role-on" : "role"}
+                    onClick={() => setPrivacy("full")}
+                  >
+                    Full private
+                  </button>
+                </div>
+                <p className="fine">
+                  {privacy === "off"
+                    ? "Post the real receipt. Or redact it and post the joke."
+                    : "The link still holds your picks for December. The picture shows nothing."}
+                </p>
+              </div>
+              <label className="name-field">
+                Put your name or handle on it (optional)
+                <input
+                  value={name}
+                  onChange={(e) => setName(e.target.value.slice(0, 32))}
+                  placeholder="@yourhandle"
+                  autoComplete="off"
+                />
+              </label>
+            </>
           )}
           <div className="actions">
             {!fromShared && (
@@ -233,7 +462,11 @@ export default function App() {
                 </a>
                 <button
                   className="secondary"
-                  onClick={() => downloadReceipt(picks, name, date)}
+                  onClick={() =>
+                    topicPicks.length === 3
+                      ? downloadTopicReceipt(topicPicks, picks, name, date, privacy)
+                      : downloadReceipt(picks, name, date, privacy)
+                  }
                 >
                   Download receipt PNG
                 </button>
@@ -243,7 +476,7 @@ export default function App() {
               </>
             )}
             <button className="cta" onClick={restart}>
-              {fromShared ? "Read my wallet" : "Start again"}
+              {fromShared ? "Make my own" : "Start again"}
             </button>
           </div>
         </section>

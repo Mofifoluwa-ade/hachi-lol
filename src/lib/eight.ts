@@ -148,7 +148,7 @@ export function prettyDate(iso: string): string {
   });
 }
 
-export function downloadReceipt(picks: Picks, name: string, date: string): void {
+export function downloadReceipt(picks: Picks, name: string, date: string, mode: "off" | "partial" | "full" = "off"): void {
   const W = 1080;
   const H = 1350;
   const canvas = document.createElement("canvas");
@@ -178,7 +178,7 @@ export function downloadReceipt(picks: Picks, name: string, date: string): void 
   ctx.fillText("H A C H I", W / 2, y + 126);
   ctx.font = "400 25px ui-monospace, monospace";
   ctx.fillStyle = "#6b6285";
-  ctx.fillText("eight calls for 2027", W / 2, y + 166);
+  ctx.fillText(mode === "off" ? "eight calls for 2027" : "it is private", W / 2, y + 166);
 
   ctx.strokeStyle = "#d8d2e6";
   ctx.setLineDash([8, 8]);
@@ -192,6 +192,16 @@ export function downloadReceipt(picks: Picks, name: string, date: string): void 
   const rowH = 90;
   CALLS.forEach((call, i) => {
     const ry = rowTop + i * rowH;
+    if (mode !== "off") {
+      ctx.fillStyle = "#17102a";
+      ctx.beginPath();
+      ctx.roundRect(x + 56, ry - 30, 520, 34, 6);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.roundRect(x + w - 56 - 150, ry - 30, 150, 34, 6);
+      ctx.fill();
+      return;
+    }
     const side = call.sides[picks[i]];
     ctx.textAlign = "left";
     ctx.fillStyle = "#17102a";
@@ -211,6 +221,19 @@ export function downloadReceipt(picks: Picks, name: string, date: string): void 
     ctx.fillText(side, chipX + chipW / 2, ry - 2);
   });
 
+  if (mode !== "off") {
+    ctx.save();
+    ctx.translate(W / 2, y + h / 2);
+    ctx.rotate(-0.18);
+    ctx.strokeStyle = "#b4232a";
+    ctx.lineWidth = 6;
+    ctx.strokeRect(-260, -52, 520, 104);
+    ctx.fillStyle = "#b4232a";
+    ctx.textAlign = "center";
+    ctx.font = "800 64px ui-monospace, monospace";
+    ctx.fillText("PRIVATE", 0, 24);
+    ctx.restore();
+  }
   const footY = rowTop + CALLS.length * rowH + 34;
   ctx.strokeStyle = "#d8d2e6";
   ctx.setLineDash([8, 8]);
@@ -238,6 +261,6 @@ export function downloadReceipt(picks: Picks, name: string, date: string): void 
 
   const a = document.createElement("a");
   a.href = canvas.toDataURL("image/png");
-  a.download = "hachi-eight-calls-2027.png";
+  a.download = mode === "off" ? "hachi-eight-calls-2027.png" : "hachi-private.png";
   a.click();
 }

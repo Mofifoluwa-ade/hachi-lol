@@ -1,34 +1,50 @@
 import { CALLS, prettyDate, verdict, type Picks } from "../lib/eight";
 import type { ScanResult } from "../lib/wallet";
+import {
+  callsForTopics,
+  tribe,
+  type PrivacyMode,
+  type TopicPick,
+} from "../lib/topics";
 
 export default function Card({
   picks,
   name,
   date,
+  mode = "off",
 }: {
   picks: Picks;
   name: string;
   date: string;
+  mode?: PrivacyMode;
 }) {
   const v = verdict(picks);
   return (
-    <div className="receipt" aria-label="Your eight calls receipt">
+    <div className="receipt receipt-wrap" aria-label="Your eight calls receipt">
       <p className="receipt-logo" aria-hidden="true">八</p>
       <p className="receipt-brand">H A C H I</p>
-      <p className="receipt-sub">eight calls for 2027</p>
+      <p className="receipt-sub">{mode === "off" ? "eight calls for 2027" : "it is private"}</p>
       <div className="receipt-rule" />
       <ol className="receipt-rows">
-        {CALLS.map((call, i) => (
-          <li key={call.id}>
-            <span className="receipt-label">
-              {i + 1}. {call.receipt}
-            </span>
-            <span className={picks[i] === 0 ? "chip chip-yes" : "chip chip-no"}>
-              {call.sides[picks[i]]}
-            </span>
-          </li>
-        ))}
+        {CALLS.map((call, i) =>
+          mode !== "off" ? (
+            <li key={call.id}>
+              <span className="redacted" style={{ width: `${70 - (i % 3) * 10}%` }} />
+              <span className="redacted" style={{ width: "18%" }} />
+            </li>
+          ) : (
+            <li key={call.id}>
+              <span className="receipt-label">
+                {i + 1}. {call.receipt}
+              </span>
+              <span className={picks[i] === 0 ? "chip chip-yes" : "chip chip-no"}>
+                {call.sides[picks[i]]}
+              </span>
+            </li>
+          ),
+        )}
       </ol>
+      {mode !== "off" && <p className="private-stamp">PRIVATE</p>}
       <div className="receipt-rule" />
       <p className="receipt-verdict">{v.title}</p>
       <p className="receipt-line">{v.line}</p>
@@ -63,6 +79,80 @@ export function MomentsCard({ scan }: { scan: ScanResult }) {
       <p className="receipt-verdict">{scan.title}</p>
       <p className="receipt-line">{scan.line}</p>
       <p className="receipt-foot">{scan.note}</p>
+      <p className="receipt-foot">hachi-lol.netlify.app</p>
+    </div>
+  );
+}
+
+export function TopicReceipt({
+  picks,
+  answers,
+  name,
+  date,
+  mode,
+}: {
+  picks: TopicPick[];
+  answers: Picks;
+  name: string;
+  date: string;
+  mode: PrivacyMode;
+}) {
+  const t = tribe(picks);
+  const calls = callsForTopics(picks);
+  return (
+    <div className="receipt receipt-wrap" aria-label="What you are big on, and your eight calls">
+      <p className="receipt-logo" aria-hidden="true">八</p>
+      <p className="receipt-brand">H A C H I</p>
+      <p className="receipt-sub">
+        {mode === "off" ? "what I am big on" : "it is private"}
+      </p>
+      <div className="receipt-rule" />
+      <ol className="receipt-rows">
+        {picks.map((p, i) =>
+          mode === "full" ? (
+            <li key={p.topic.id}>
+              <span className="redacted" style={{ width: `${62 - i * 9}%` }} />
+              <span className="redacted" style={{ width: "22%" }} />
+            </li>
+          ) : (
+            <li key={p.topic.id}>
+              <span className="receipt-label">
+                {i + 1}. {p.topic.label}
+              </span>
+              <span className="moment-value">{p.role}</span>
+            </li>
+          ),
+        )}
+      </ol>
+      <div className="receipt-rule" />
+      <ol className="receipt-rows">
+        {calls.map((call, i) =>
+          mode !== "off" ? (
+            <li key={call.id}>
+              <span className="redacted" style={{ width: `${70 - (i % 3) * 10}%` }} />
+              <span className="redacted" style={{ width: "18%" }} />
+            </li>
+          ) : (
+            <li key={call.id}>
+              <span className="receipt-label">
+                {i + 1}. {call.receipt}
+                <span className="moment-sub">{call.tag}</span>
+              </span>
+              <span className={answers[i] === 0 ? "chip chip-yes" : "chip chip-no"}>
+                {call.sides[answers[i]]}
+              </span>
+            </li>
+          ),
+        )}
+      </ol>
+      {mode !== "off" && <p className="private-stamp">PRIVATE</p>}
+      <div className="receipt-rule" />
+      <p className="receipt-verdict">{t.title}</p>
+      <p className="receipt-line">{t.line}</p>
+      <p className="receipt-name">{name.trim() ? name.trim() : "locked in"}</p>
+      <p className="receipt-foot">
+        {prettyDate(date)} · score me in Dec 2027
+      </p>
       <p className="receipt-foot">hachi-lol.netlify.app</p>
     </div>
   );
