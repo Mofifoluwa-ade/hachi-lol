@@ -281,6 +281,7 @@ export function downloadTopicReceipt(
   name: string,
   date: string,
   mode: PrivacyMode,
+  proof?: string,
 ): void {
   const calls = callsForTopics(picks);
   const t = tribe(picks);
@@ -402,7 +403,7 @@ export function downloadTopicReceipt(
   ctx.font = "400 25px ui-monospace, monospace";
   ctx.fillStyle = "#6e675a";
   ctx.fillText(
-    `${prettyDate(date)} · score me in Dec 2027 · hachi-lol.netlify.app`,
+    `${prettyDate(date)}${mode !== "off" && proof ? ` · proof ${proof}` : ""} · score me in Dec 2027`,
     W / 2,
     footY + 132,
   );

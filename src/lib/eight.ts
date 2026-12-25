@@ -148,7 +148,7 @@ export function prettyDate(iso: string): string {
   });
 }
 
-export function downloadReceipt(picks: Picks, name: string, date: string, mode: "off" | "partial" | "top" | "full" = "off"): void {
+export function downloadReceipt(picks: Picks, name: string, date: string, mode: "off" | "partial" | "top" | "full" = "off", proof?: string): void {
   const W = 1080;
   const H = 1350;
   const canvas = document.createElement("canvas");
@@ -256,7 +256,7 @@ export function downloadReceipt(picks: Picks, name: string, date: string, mode: 
   ctx.fillText(name.trim() ? name.trim() : "locked in", W / 2, footY + 96);
   ctx.font = "400 25px ui-monospace, monospace";
   ctx.fillStyle = "#6e675a";
-  ctx.fillText(`receipt #${v.receiptNo} of 256 · ${prettyDate(date)}`, W / 2, footY + 138);
+  ctx.fillText(`receipt #${v.receiptNo} of 256 · ${prettyDate(date)}${mode !== "off" && proof ? ` · proof ${proof}` : ""}`, W / 2, footY + 138);
   ctx.fillText("score me in Dec 2027 · hachi-lol.netlify.app", W / 2, footY + 178);
 
   const a = document.createElement("a");
@@ -285,6 +285,7 @@ export function downloadCombinedReceipt(
   name: string,
   date: string,
   mode: "off" | "partial" | "top" | "full",
+  proof?: string,
 ): void {
   const W = 1080;
   const H = 1920;
@@ -416,11 +417,33 @@ export function downloadCombinedReceipt(
   ctx.fillText(name.trim() ? name.trim() : "locked in", W / 2, footY + 96);
   ctx.font = "400 25px ui-monospace, monospace";
   ctx.fillStyle = "#6e675a";
-  const proof = mode !== "off" ? ` · proof ${proofCode(picks.join("") + date)}` : "";
-  ctx.fillText(`${prettyDate(date)}${proof} · score me in Dec 2027`, W / 2, footY + 138);
+  const proofText = mode !== "off" ? ` · proof ${proof ?? proofCode(picks.join("") + date)}` : "";
+  ctx.fillText(`${prettyDate(date)}${proofText} · score me in Dec 2027`, W / 2, footY + 138);
 
   const a = document.createElement("a");
   a.href = canvas.toDataURL("image/png");
   a.download = mode === "off" ? "hachi-receipt.png" : "hachi-private.png";
   a.click();
+}
+
+export function makeSalt(): string {
+  const bytes = new Uint8Array(12);
+  crypto.getRandomValues(bytes);
+  return [...bytes].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+// Salted commitment: without the salt (kept in the private reveal link)
+// the 256 possible pick sets cannot be brute-forced against this hash.
+export function proofHash(seed: string): string {
+  let h1 = 0xdeadbeef;
+  let h2 = 0x41c6ce57;
+  for (let i = 0; i < seed.length; i++) {
+    const ch = seed.charCodeAt(i);
+    h1 = Math.imul(h1 ^ ch, 2654435761);
+    h2 = Math.imul(h2 ^ ch, 1597334677);
+  }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  const hex = (n: number) => (n >>> 0).toString(16).padStart(8, "0");
+  return (hex(h2) + hex(h1)).toUpperCase();
 }

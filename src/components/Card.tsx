@@ -12,11 +12,13 @@ export default function Card({
   name,
   date,
   mode = "off",
+  proof,
 }: {
   picks: Picks;
   name: string;
   date: string;
   mode?: PrivacyMode;
+  proof?: string;
 }) {
   const v = verdict(picks);
   return (
@@ -53,7 +55,7 @@ export default function Card({
         receipt #{v.receiptNo} of 256 · {prettyDate(date)}
       </p>
       {mode !== "off" && (
-        <p className="receipt-foot">proof {proofCode(picks.join("") + date)}</p>
+        <p className="receipt-foot">proof {proof ?? proofCode(picks.join("") + date)}</p>
       )}
       <p className="receipt-foot">score me in Dec 2027 · hachi-lol.netlify.app</p>
     </div>
@@ -93,7 +95,9 @@ export function TopicReceipt({
   name,
   date,
   mode,
+  proof,
 }: {
+  proof?: string;
   picks: TopicPick[];
   answers: Picks;
   name: string;
@@ -158,7 +162,7 @@ export function TopicReceipt({
       </p>
       {mode !== "off" && (
         <p className="receipt-foot">
-          proof {proofCode(picks.map((p) => p.topic.id + p.role).join("|") + answers.join("") + date)}
+          proof {proof ?? proofCode(picks.map((p) => p.topic.id + p.role).join("|") + answers.join("") + date)}
         </p>
       )}
       <p className="receipt-foot">hachi-lol.netlify.app</p>
@@ -172,7 +176,9 @@ export function CombinedReceipt({
   name,
   date,
   mode,
+  proof,
 }: {
+  proof?: string;
   scan: ScanResult;
   picks: Picks;
   name: string;
@@ -243,7 +249,7 @@ export function CombinedReceipt({
         receipt #{v.receiptNo} of 256 · {prettyDate(date)}
       </p>
       {mode !== "off" && (
-        <p className="receipt-foot">proof {proofCode(picks.join("") + date)}</p>
+        <p className="receipt-foot">proof {proof ?? proofCode(picks.join("") + date)}</p>
       )}
       <p className="receipt-foot">score me in Dec 2027 · hachi-lol.netlify.app</p>
     </div>

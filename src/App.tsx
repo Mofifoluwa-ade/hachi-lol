@@ -6,6 +6,9 @@ import {
   downloadCombinedReceipt,
   downloadReceipt,
   encodePicks,
+  makeSalt,
+  prettyDate,
+  proofHash,
   today,
   verdict,
   type Call,
@@ -44,8 +47,19 @@ export default function App() {
     () => (sharedTopics ? null : decodePicks(window.location.search)),
     [sharedTopics],
   );
+  const publicProof = useMemo(() => {
+    const q = new URLSearchParams(window.location.search);
+    const hash = q.get("p");
+    if (!hash || !/^[0-9A-F]{16}$/.test(hash)) return null;
+    return {
+      hash,
+      title: (q.get("v") || "Locked in").slice(0, 48),
+      date: q.get("d") || "",
+      name: (q.get("n") || "").slice(0, 32),
+    };
+  }, []);
   const [stage, setStage] = useState<Stage>(
-    shared || sharedTopics ? "receipt" : "intro",
+    shared || sharedTopics || publicProof ? "receipt" : "intro",
   );
   const [step, setStep] = useState(0);
   const [picks, setPicks] = useState<Picks>(
@@ -54,7 +68,8 @@ export default function App() {
   const [name, setName] = useState(sharedTopics?.name ?? shared?.name ?? "");
   const [date, setDate] = useState(sharedTopics?.date || shared?.date || today());
   const [copied, setCopied] = useState(false);
-  const [fromShared, setFromShared] = useState(Boolean(shared || sharedTopics));
+  const [fromShared, setFromShared] = useState(Boolean(shared || sharedTopics || publicProof));
+  const [salt] = useState(() => new URLSearchParams(window.location.search).get("s") || makeSalt());
   const [address, setAddress] = useState("");
   const [scan, setScan] = useState<ScanResult | null>(null);
   const [scanError, setScanError] = useState("");
@@ -76,6 +91,20 @@ export default function App() {
           : encodePicks(picks, name, date)
       }`
     : window.location.href;
+  const proofSeed =
+    (topicPicks.length === 3
+      ? topicPicks.map((t) => t.topic.id + t.role).join("|") + "|"
+      : "") +
+    picks.join("") +
+    "|" +
+    date +
+    "|" +
+    salt;
+  const proof = proofHash(proofSeed);
+  const title =
+    topicPicks.length === 3 ? tribe(topicPicks).title : done ? verdict(picks).title : "";
+  const publicLink = `${window.location.origin}${window.location.pathname}?p=${proof}&v=${encodeURIComponent(title)}&d=${date}${name.trim() ? `&n=${encodeURIComponent(name.trim())}` : ""}`;
+  const revealLink = `${link}&s=${salt}`;
 
   async function runScan() {
     if (!detectAddress(address)) {
@@ -175,7 +204,7 @@ export default function App() {
 
   async function copyLink() {
     try {
-      await navigator.clipboard.writeText(link);
+      await navigator.clipboard.writeText(privacy !== "off" ? revealLink : link);
       setCopied(true);
       window.setTimeout(() => setCopied(false), 2000);
     } catch {
@@ -187,7 +216,7 @@ export default function App() {
     !done
       ? link
       : privacy !== "off"
-        ? `Locked my eight calls for 2027.\n\nNo, you cannot see them. It is private.\n\nScore me in December.\n\n${window.location.origin}${window.location.pathname}`
+        ? `Locked my eight calls for 2027.\n\nNo, you cannot see them. It is private.\n\nScore me in December.\n\n${publicLink}`
         : topicPicks.length === 3
           ? `Hachi says I am ${tribe(topicPicks).title}.\n\nBig on ${topicPicks
               .map((p) => p.topic.label)
@@ -477,6 +506,46 @@ export default function App() {
         </section>
       )}
 
+      {stage === "receipt" && publicProof && !done && (
+        <section className="done">
+          <h2>It is private.</h2>
+          <p className="context">
+            Someone locked their eight calls and kept them hidden. The proof
+            hash below commits to the picks without revealing them. December
+            decides.
+          </p>
+          <div className="receipt receipt-wrap" aria-label="Private receipt">
+            <p className="receipt-logo" aria-hidden="true">八</p>
+            <p className="receipt-brand">H A C H I</p>
+            <p className="receipt-sub">it is private</p>
+            <div className="receipt-rule" />
+            <div className="stamp-zone">
+              <ol className="receipt-rows">
+                {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => (
+                  <li key={i}>
+                    <span className="redacted" style={{ width: `${70 - (i % 3) * 10}%` }} />
+                    <span className="redacted" style={{ width: "18%" }} />
+                  </li>
+                ))}
+              </ol>
+              <p className="private-stamp">PRIVATE</p>
+            </div>
+            <div className="receipt-rule" />
+            <p className="receipt-verdict">{publicProof.title}</p>
+            <p className="receipt-name">{publicProof.name || "locked in"}</p>
+            <p className="receipt-foot">
+              {publicProof.date ? prettyDate(publicProof.date) + " · " : ""}proof {publicProof.hash}
+            </p>
+            <p className="receipt-foot">score me in Dec 2027 · hachi-lol.netlify.app</p>
+          </div>
+          <div className="actions">
+            <button className="cta" onClick={restart}>
+              Make my own
+            </button>
+          </div>
+        </section>
+      )}
+
       {stage === "receipt" && done && (
         <section className="done">
           <h2>
@@ -504,6 +573,7 @@ export default function App() {
               name={name}
               date={date}
               mode={fromShared ? "off" : privacy}
+              proof={proof}
             />
           ) : scan && !fromShared ? (
             <CombinedReceipt
@@ -512,9 +582,10 @@ export default function App() {
               name={name}
               date={date}
               mode={privacy}
+              proof={proof}
             />
           ) : (
-            <Card picks={picks} name={name} date={date} mode={fromShared ? "off" : privacy} />
+            <Card picks={picks} name={name} date={date} mode={fromShared ? "off" : privacy} proof={proof} />
           )}
           {!fromShared && (
             <>
@@ -555,7 +626,7 @@ export default function App() {
                         ? scan
                           ? "Moments blacked out. Your calls stay visible."
                           : "Topics blacked out. Your calls stay visible."
-                        : "Everything blacked out except the logo and your title. The post carries no picks."}
+                        : "Everything blacked out. The post carries only the proof hash. Keep your reveal link for December."}
                 </p>
               </div>
               <label className="name-field">
@@ -584,16 +655,16 @@ export default function App() {
                   className="secondary"
                   onClick={() =>
                     topicPicks.length === 3
-                      ? downloadTopicReceipt(topicPicks, picks, name, date, privacy)
+                      ? downloadTopicReceipt(topicPicks, picks, name, date, privacy, proof)
                       : scan
-                        ? downloadCombinedReceipt(scan.moments, scan.title, picks, name, date, privacy)
-                        : downloadReceipt(picks, name, date, privacy)
+                        ? downloadCombinedReceipt(scan.moments, scan.title, picks, name, date, privacy, proof)
+                        : downloadReceipt(picks, name, date, privacy, proof)
                   }
                 >
                   Download receipt PNG
                 </button>
                 <button className="secondary" onClick={copyLink}>
-                  {copied ? "Link copied" : "Copy my link"}
+                  {copied ? "Link copied" : privacy !== "off" ? "Copy my private reveal link" : "Copy my link"}
                 </button>
               </>
             )}
