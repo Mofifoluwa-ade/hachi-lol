@@ -33,9 +33,14 @@ function usd(n: number): string {
   const abs = Math.abs(n);
   if (abs >= 1_000_000) return `${sign}$${(abs / 1_000_000).toFixed(2)}M`;
   if (abs >= 10_000) return `${sign}$${(abs / 1_000).toFixed(1)}k`;
-  if (abs >= 100) return `${sign}$${abs.toFixed(0)}`;
+  if (abs >= 100) return `${sign}$${Math.round(abs).toLocaleString("en-US")}`;
   if (abs >= 1) return `${sign}$${abs.toFixed(2)}`;
   return `${sign}$${abs.toFixed(3)}`;
+}
+
+function coinName(coin: string): string {
+  const c = coin.replace("xyz:", "");
+  return /^@\d+$/.test(c) ? "a HIP-3 market" : c;
 }
 
 function signedUsd(n: number): string {
@@ -165,13 +170,13 @@ async function scanEvm(address: string): Promise<ScanResult> {
     moments.push({
       label: "Best trade",
       value: signedUsd(Number(best.closedPnl)),
-      sub: `${best.coin.replace("xyz:", "")} on Hyperliquid, ${ago(best.time)}`,
+      sub: `${coinName(best.coin)} on Hyperliquid, ${ago(best.time)}`,
     });
     if (Number(worst.closedPnl) < 0) {
       moments.push({
         label: "Worst trade",
         value: signedUsd(Number(worst.closedPnl)),
-        sub: `${worst.coin.replace("xyz:", "")} on Hyperliquid, ${ago(worst.time)}`,
+        sub: `${coinName(worst.coin)} on Hyperliquid, ${ago(worst.time)}`,
       });
     }
   }
@@ -181,7 +186,7 @@ async function scanEvm(address: string): Promise<ScanResult> {
     const topCoin = [...byCoin.entries()].sort((a, b) => b[1] - a[1])[0];
     moments.push({
       label: "Most traded",
-      value: topCoin[0].replace("xyz:", ""),
+      value: coinName(topCoin[0]),
       sub: `${topCoin[1]} fills on Hyperliquid`,
     });
     moments.push({
