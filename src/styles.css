@@ -721,3 +721,10 @@ input:focus-visible {
   color: var(--pencil);
   margin: 0 0 14px;
 }
+
+.stamp-zone {
+  position: relative;
+}
+.stamp-zone .private-stamp {
+  top: 50%;
+}

@@ -213,6 +213,7 @@ export function CombinedReceipt({
       <p className="receipt-line">{scan.line}</p>
       <div className="receipt-rule" />
       <p className="receipt-section">eight calls for 2027</p>
+      <div className="stamp-zone">
       <ol className="receipt-rows">
         {CALLS.map((call, i) =>
           hideCalls ? (
@@ -233,6 +234,7 @@ export function CombinedReceipt({
         )}
       </ol>
       {mode !== "off" && <p className="private-stamp">PRIVATE</p>}
+      </div>
       <div className="receipt-rule" />
       <p className="receipt-verdict">{v.title}</p>
       <p className="receipt-line">{v.line}</p>
